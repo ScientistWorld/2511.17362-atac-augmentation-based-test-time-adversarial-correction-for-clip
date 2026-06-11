@@ -51,7 +51,7 @@ Delete this comment block and fill in your actual targets below.
 # Targets
 
 Primary target:
-- Improve `robust_accuracy` on `cifar10_pgd4_atac` and `cifar10_pgd1_atac`.
+- Improve `robust_accuracy` on `cifar10_pgd4_atac`.
 
 Constraint target:
 - Maintain `clean_accuracy`; improvements that gain robustness by destroying clean utility do not satisfy the paper's claim.

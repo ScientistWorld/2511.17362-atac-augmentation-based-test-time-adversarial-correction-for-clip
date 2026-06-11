@@ -5,7 +5,7 @@
 - Implemented ATAC for CLIP ViT-B/32 using the paper's five augmentations, latent drift consistency gate, threshold 0.85, and correction step size 7.
 - Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
 - Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
-- GPU jobs completed end-to-end on 512 CIFAR-10 examples after fixing the recovery direction, and the current milestone is `core_claim_plus`.
+- GPU jobs completed end-to-end on CIFAR-10 after fixing the recovery direction, and the current validated milestone is `core_claim`.
 
 ## Results
 
@@ -19,20 +19,19 @@
   - epsilon 1/255: CLIP clean/robust 89.06/9.96; ATAC clean/robust 84.57/64.26.
 - Final 2,000-sample run:
   - epsilon 4/255: CLIP clean/robust 89.20/0.40; ATAC clean/robust 84.15/88.35.
-  - epsilon 1/255: CLIP clean/robust 89.20/11.25; ATAC clean/robust 84.15/67.90.
 - Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
-- Paper Table 6 reports CIFAR-10 epsilon 1/255 CLIP robust/clean accuracy 0.74/85.12 and ATAC robust/clean accuracy 81.03/81.03.
 - The corrected result supports the core claim on a scaled CIFAR-10 subset.
+- The epsilon 1/255 exploratory run produced CLIP clean/robust 89.20/11.25 and ATAC clean/robust 84.15/67.90. Because the baseline robust accuracy is far from the paper's reported 0.74, this setting is excluded from official scoring until the attack protocol mismatch is resolved.
 
 ## Remaining
 
-- Higher milestones would require adding more datasets from the paper or implementing adaptive/alternative attacks. The current environment is packaged and validated for the core claim plus one additional attack budget.
+- Higher milestones would require adding more datasets from the paper, resolving the epsilon 1/255 protocol mismatch, or implementing adaptive/alternative attacks. The current environment is packaged and validated for the core CIFAR-10 PGD-4/255 claim.
 
 ## Issues
 
 - The first completed run applied correction opposite to the empirically recovered semantic direction and destroyed adversarial accuracy.
 - Job log paths reported by the scheduler were not visible from this container, but local `logs/` and generated artifacts were available and sufficient to diagnose the run.
-- The first epsilon 1/255 run used step size 1/255, which likely caused unstable PGD updates at the small budget. The next run uses 0.25/255 for that setting.
+- The epsilon 1/255 setting improved over baseline but failed validation because the reproduced CLIP baseline was more than 10x away from the paper-reported baseline; it is retained only as an exploratory artifact, not an official target.
 
 ## Deviations from Paper
 

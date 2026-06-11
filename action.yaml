@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
+action: done
 gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Run the two packaged CIFAR-10 ATAC experiments on 2,000 samples for more stable core-claim-plus scores."
+milestone: core_claim
+notes: "Reproduced ATAC core claim on CIFAR-10 PGD 4/255 on 2,000 samples; removed inconsistent PGD 1/255 setting from official scoring after validation."
