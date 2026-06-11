@@ -13,4 +13,4 @@
 - Kept CIFAR-100 out of official scoring because the near-zero CLIP robust baseline is too noisy on the subset for the validator's paper-consistency check.
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.

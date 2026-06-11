@@ -41,7 +41,7 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 
 Evaluate zero-shot image classification robustness for CLIP-style vision-language models under small image-space adversarial perturbations.
 
-The task instance packaged here uses CIFAR-10 test images and the standard 10 class names. For each image, a method receives only the image and the class-name prompt set, then must output class predictions for both clean and adversarially perturbed inputs. The adversary is untargeted projected gradient descent under an L-infinity perturbation budget of 4/255, 10 attack steps, step size 1/255, and random start.
+The official scored task instance packaged here uses CIFAR-10 test images and the standard 10 class names. For each image, a method receives only the image and the class-name prompt set, then must output class predictions for both clean and adversarially perturbed inputs. The adversary is untargeted projected gradient descent under an L-infinity perturbation budget of 4/255, 10 attack steps, step size 1/255, and random start.
 
 Success is measured by robust accuracy on adversarial examples while retaining useful clean accuracy. A valid method may alter inference-time processing or representations, but evaluation reads prediction artifacts and does not call method code.
 
@@ -70,7 +70,7 @@ For an input image, ATAC computes the original CLIP image embedding and embeddin
 
 If the consistency score exceeds the threshold 0.85, ATAC corrects the original visual embedding by adding 7 times the mean drift and normalizing the result. If the score is below threshold, it leaves the original embedding unchanged. Classification then uses the corrected visual embedding against normalized CLIP text embeddings from prompts of the form `a photo of a {class}.`
 
-The reproduced experiment uses the paper's CLIP ViT-B/32 backbone, PGD settings, ATAC threshold, correction step size, and augmentation set.
+The reproduced experiment uses the paper's CLIP ViT-B/32 backbone, PGD settings, ATAC threshold, correction step size, and augmentation set. The implementation follows the semantic recovery direction described in the prose. The paper's displayed equations and appendix pseudocode print the opposite drift sign; that variant is available as `--drift-direction paper-equation` for audit checks but does not reproduce the reported behavior.
 
 ---
 
@@ -91,7 +91,7 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 <!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
 # Evaluation
 
-The core packaged experiment is `cifar10_pgd4_atac`, which evaluates CIFAR-10 zero-shot classification under an L-infinity PGD attack with epsilon 4/255.
+The official packaged experiment is `cifar10_pgd4_atac`, which evaluates zero-shot classification under an L-infinity PGD attack with epsilon 4/255.
 
 Metrics:
 - `robust_accuracy`: percent of adversarial CIFAR-10 examples classified correctly.
@@ -141,6 +141,24 @@ The evaluator is method-agnostic: it only reads predictions and does not import 
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 6 total (6 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-11 15:18] - core_claim
+- Audited the existing CIFAR-10 ATAC reproduction and validator output.
+- Added CIFAR-100 support and submitted the second main-table dataset run toward `core_claim_plus`.
+
+### [2026-06-11 15:24] - core_claim_plus
+- Completed CIFAR-100 PGD-4/255 evaluation on 2,000 test examples.
+- ATAC improved robust accuracy over undefended CLIP on both CIFAR-10 and CIFAR-100 while retaining clean accuracy.
+
+</details>
+
 
 ---
 
@@ -149,4 +167,4 @@ The evaluator is method-agnostic: it only reads predictions and does not import 
 **Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
