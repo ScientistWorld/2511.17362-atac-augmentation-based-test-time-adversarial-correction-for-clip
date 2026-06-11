@@ -6,7 +6,9 @@ from method.atac_clip import run
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Run the no-defense CLIP baseline output format.")
-    parser.add_argument("--cifar-root", type=Path, default=Path("data/downloads/cifar-10"))
+    parser.add_argument("--dataset", choices=("cifar10", "cifar100"), default="cifar10")
+    parser.add_argument("--cifar10-root", type=Path, default=Path("data/downloads/cifar-10"))
+    parser.add_argument("--cifar100-root", type=Path, default=Path("data/downloads/cifar-100"))
     parser.add_argument("--clip-checkpoint", type=Path, default=Path("data/downloads/ViT-B-32.pt"))
     parser.add_argument("--output", type=Path, default=Path("baseline/outputs/cifar10_clip_predictions.jsonl"))
     parser.add_argument("--limit", type=int, default=512)

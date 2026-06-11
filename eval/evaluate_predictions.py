@@ -62,7 +62,7 @@ def main():
     parser.add_argument(
         "--predictions",
         nargs="+",
-        default=["cifar10_pgd4_atac=method/outputs/cifar10_atac_predictions.jsonl"],
+        default=["cifar10_pgd4_atac=method/outputs/cifar10_pgd4_atac_predictions.jsonl"],
         help="Prediction artifact specs, either PATH or EXPERIMENT_NAME=PATH.",
     )
     parser.add_argument("--output", type=Path, default=Path("scoring/scores.json"))

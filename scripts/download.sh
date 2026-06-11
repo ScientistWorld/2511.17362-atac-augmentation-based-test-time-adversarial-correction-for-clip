@@ -1,7 +1,8 @@
 #!/bin/bash
 # Downloads required external resources.
-# Estimated download size: 501 MiB compressed/on disk
+# Estimated download size: 662 MiB compressed, roughly 340 MiB extracted plus checkpoint
 #   - CIFAR-10 python archive: 163 MiB download, 178 MiB extracted
+#   - CIFAR-100 python archive: 161 MiB download, 161 MiB extracted
 #   - OpenAI CLIP ViT-B/32 checkpoint: 338 MiB
 
 set -euo pipefail
@@ -20,4 +21,10 @@ if [ ! -e data/downloads/cifar-10 ]; then
   curl -L https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz -o tmp/cifar-10-python.tar.gz
   tar -xzf tmp/cifar-10-python.tar.gz -C tmp
   mv tmp/cifar-10-batches-py data/downloads/cifar-10
+fi
+
+if [ ! -e data/downloads/cifar-100 ]; then
+  curl -L https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz -o tmp/cifar-100-python.tar.gz
+  tar -xzf tmp/cifar-100-python.tar.gz -C tmp
+  mv tmp/cifar-100-python data/downloads/cifar-100
 fi

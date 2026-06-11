@@ -9,7 +9,8 @@ from torch.utils.data import DataLoader
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as TF
 
-from data.cifar10 import CIFAR10Test, CLASS_NAMES
+from data.cifar10 import CIFAR10Test, CLASS_NAMES as CIFAR10_CLASS_NAMES
+from data.cifar100 import CIFAR100Test
 
 
 CLIP_MEAN = torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1)
@@ -35,8 +36,8 @@ def clip_encode_image(model, pixels: torch.Tensor) -> torch.Tensor:
     return F.normalize(features.float(), dim=-1)
 
 
-def text_features(model, device: torch.device) -> torch.Tensor:
-    prompts = [f"a photo of a {name}." for name in CLASS_NAMES]
+def text_features(model, device: torch.device, class_names: list[str]) -> torch.Tensor:
+    prompts = [f"a photo of a {name}." for name in class_names]
     tokens = clip.tokenize(prompts).to(device)
     with torch.no_grad():
         features = model.encode_text(tokens)
@@ -113,9 +114,17 @@ def run(args):
     model.eval()
     for param in model.parameters():
         param.requires_grad_(False)
-    text = text_features(model, device)
 
-    dataset = CIFAR10Test(args.cifar_root, limit=args.limit)
+    if args.dataset == "cifar10":
+        dataset = CIFAR10Test(args.cifar10_root, limit=args.limit)
+        class_names = CIFAR10_CLASS_NAMES
+    elif args.dataset == "cifar100":
+        dataset = CIFAR100Test(args.cifar100_root, limit=args.limit)
+        class_names = dataset.class_names
+    else:
+        raise ValueError(f"Unsupported dataset: {args.dataset}")
+
+    text = text_features(model, device, class_names)
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False, num_workers=2, collate_fn=pil_collate)
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -153,7 +162,7 @@ def run(args):
 
             for row in range(labels.numel()):
                 record = {
-                    "dataset": "cifar10",
+                    "dataset": args.dataset,
                     "index": int(indices[row].item()),
                     "label": int(labels[row].item()),
                     "clean": {
@@ -173,8 +182,10 @@ def run(args):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Run CLIP and ATAC on CIFAR-10 under PGD attack.")
-    parser.add_argument("--cifar-root", type=Path, default=Path("data/downloads/cifar-10"))
+    parser = argparse.ArgumentParser(description="Run CLIP and ATAC under PGD attack.")
+    parser.add_argument("--dataset", choices=("cifar10", "cifar100"), default="cifar10")
+    parser.add_argument("--cifar10-root", type=Path, default=Path("data/downloads/cifar-10"))
+    parser.add_argument("--cifar100-root", type=Path, default=Path("data/downloads/cifar-100"))
     parser.add_argument("--clip-checkpoint", type=Path, default=Path("data/downloads/ViT-B-32.pt"))
     parser.add_argument("--output", type=Path, default=Path("method/outputs/cifar10_pgd4_atac_predictions.jsonl"))
     parser.add_argument("--limit", type=int, default=512)

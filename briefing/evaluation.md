@@ -15,7 +15,7 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 <!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
 # Evaluation
 
-The core packaged experiment is `cifar10_pgd4_atac`, which evaluates CIFAR-10 zero-shot classification under an L-infinity PGD attack with epsilon 4/255.
+The packaged experiments are `cifar10_pgd4_atac` and `cifar100_pgd4_atac`, which evaluate zero-shot classification under an L-infinity PGD attack with epsilon 4/255.
 
 Metrics:
 - `robust_accuracy`: percent of adversarial CIFAR-10 examples classified correctly.

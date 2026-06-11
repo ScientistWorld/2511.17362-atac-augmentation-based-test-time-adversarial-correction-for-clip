@@ -4,6 +4,7 @@
 
 - Implemented ATAC for CLIP ViT-B/32 using the paper's five augmentations, latent drift consistency gate, threshold 0.85, and correction step size 7.
 - Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
+- Added CIFAR-100 artifact generation for the same PGD setting; a GPU job is queued to score it.
 - Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
 - GPU jobs completed end-to-end on CIFAR-10 after fixing the recovery direction, and the current validated milestone is `core_claim`.
 
@@ -25,7 +26,7 @@
 
 ## Remaining
 
-- Higher milestones would require adding more datasets from the paper, resolving the epsilon 1/255 protocol mismatch, or implementing adaptive/alternative attacks. The current environment is packaged and validated for the core CIFAR-10 PGD-4/255 claim.
+- The next submitted job evaluates CIFAR-100 under the paper's main PGD-4/255 setting. Higher milestones beyond that would require adding more datasets from the paper, resolving the epsilon 1/255 protocol mismatch, or implementing adaptive/alternative attacks.
 
 ## Issues
 
