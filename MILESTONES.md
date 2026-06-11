@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -21,3 +21,9 @@
 - Full CIFAR-10 and CIFAR-100 prediction artifacts were generated successfully with 10,000 rows each and PGD metadata.
 - The job failed during evaluation because `cifar100_pgd4_atac` was incorrectly matched as a `cifar10` experiment by prefix order.
 - Fixed the evaluator prefix bug and prepared a CPU-only evaluation job for the generated full artifacts.
+
+### [2026-06-11 15:54] - core_claim_plus
+- Strict CPU evaluation completed on the full 10,000-example CIFAR-10 and CIFAR-100 artifacts.
+- CIFAR-10 PGD-4: CLIP clean/robust 87.38/0.35; ATAC clean/robust 81.68/87.97.
+- CIFAR-100 PGD-4: CLIP clean/robust 62.64/0.16; ATAC clean/robust 57.09/71.53.
+- `python validate.py --compare` passed after scoring both official targets.
