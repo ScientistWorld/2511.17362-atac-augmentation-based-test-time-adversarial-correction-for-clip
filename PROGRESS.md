@@ -11,18 +11,23 @@
 
 - First GPU job on 512 examples: CLIP clean/robust accuracy 89.06/0.20; ATAC clean/robust accuracy 88.67/0.00.
 - Corrected GPU job on 512 examples at epsilon 4/255: CLIP clean/robust accuracy 89.06/0.39; ATAC clean/robust accuracy 84.57/88.09.
+- Two-setting GPU job on 512 examples:
+  - epsilon 4/255: CLIP clean/robust 89.06/0.20; ATAC clean/robust 84.57/89.06.
+  - epsilon 1/255 with step size 1/255: CLIP clean/robust 89.06/11.13; ATAC clean/robust 84.57/52.93.
 - Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
+- Paper Table 6 reports CIFAR-10 epsilon 1/255 CLIP robust/clean accuracy 0.74/85.12 and ATAC robust/clean accuracy 81.03/81.03.
 - The corrected result supports the core claim on a scaled CIFAR-10 subset.
 
 ## Remaining
 
-- Run the added CIFAR-10 epsilon 1/255 attack-budget setting.
-- If that supports the claim, optionally expand to a larger sample.
+- Rerun the CIFAR-10 epsilon 1/255 setting with a smaller PGD step size proportional to the smaller perturbation budget.
+- If that supports the claim more strongly, mark `core_claim_plus`.
 
 ## Issues
 
 - The first completed run applied correction opposite to the empirically recovered semantic direction and destroyed adversarial accuracy.
 - Job log paths reported by the scheduler were not visible from this container, but local `logs/` and generated artifacts were available and sufficient to diagnose the run.
+- The first epsilon 1/255 run used step size 1/255, which likely caused unstable PGD updates at the small budget. The next run uses 0.25/255 for that setting.
 
 ## Deviations from Paper
 
