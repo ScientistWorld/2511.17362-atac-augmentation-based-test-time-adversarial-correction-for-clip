@@ -5,6 +5,7 @@ Primary target:
 
 Constraint target:
 - Maintain `clean_accuracy` on both scored experiments; improvements that gain robustness by destroying clean utility do not satisfy the paper's claim.
+- Maintain balanced clean and robust accuracy; gains should not come from concentrating performance on a small subset of classes.
 
 Diagnostics:
 - For ATAC-style methods, adversarial examples should have substantially higher consistency/correction rates than clean examples.

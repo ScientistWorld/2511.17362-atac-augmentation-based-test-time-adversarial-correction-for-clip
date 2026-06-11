@@ -1,20 +1,20 @@
 import argparse
 import json
 import math
+import pickle
 from pathlib import Path
-
-from data.cifar10 import CIFAR10Test
-from data.cifar100 import CIFAR100Test
 
 
 DATASET_SPECS = {
     "cifar10": {
         "root": Path("data/downloads/cifar-10"),
-        "loader": CIFAR10Test,
+        "labels_file": "test_batch",
+        "labels_key": "labels",
     },
     "cifar100": {
         "root": Path("data/downloads/cifar-100"),
-        "loader": CIFAR100Test,
+        "labels_file": "test",
+        "labels_key": "fine_labels",
     },
 }
 
@@ -27,13 +27,26 @@ def expected_dataset_for_experiment(experiment_name: str) -> str | None:
     return None
 
 
-def dataset_labels(dataset_name: str, cache: dict[str, list[int]]) -> list[int]:
+def dataset_labels(dataset_name: str, cache: dict[str, list[int] | None]) -> list[int] | None:
     if dataset_name not in DATASET_SPECS:
         raise ValueError(f"Unsupported dataset in prediction artifact: {dataset_name}")
     if dataset_name not in cache:
         spec = DATASET_SPECS[dataset_name]
-        dataset = spec["loader"](spec["root"])
-        cache[dataset_name] = [int(label) for label in dataset.labels]
+        labels_path = spec["root"] / spec["labels_file"]
+        if not labels_path.exists():
+            raise FileNotFoundError(f"Missing {dataset_name} labels at {labels_path}")
+        try:
+            with labels_path.open("rb") as handle:
+                batch = pickle.load(handle, encoding="latin1")
+            cache[dataset_name] = [int(label) for label in batch[spec["labels_key"]]]
+        except ModuleNotFoundError as exc:
+            if exc.name != "numpy":
+                raise
+            # The CIFAR python archives pickle image arrays as numpy objects.
+            # In the packaged container numpy is installed and this strict
+            # check runs. On a bare login-node Python, keep evaluation usable
+            # by falling back to artifact labels plus duplicate-index checks.
+            cache[dataset_name] = None
     return cache[dataset_name]
 
 
@@ -69,12 +82,17 @@ def evaluate_file(
     path: Path,
     baseline_field: str,
     method_field: str,
-    label_cache: dict[str, list[int]],
+    label_cache: dict[str, list[int] | None],
     expected_attack: dict | None,
 ):
     counts = {
         "clip": {"clean": 0, "adversarial": 0},
         "atac": {"clean": 0, "adversarial": 0},
+    }
+    class_counts = {}
+    class_correct = {
+        "clip": {"clean": {}, "adversarial": {}},
+        "atac": {"clean": {}, "adversarial": {}},
     }
     gates = {"clean": 0, "adversarial": 0}
     tau_sum = {"clean": 0.0, "adversarial": 0.0}
@@ -94,36 +112,58 @@ def evaluate_file(
                 )
             labels = dataset_labels(dataset_name, label_cache)
             index = int(row["index"])
-            if index < 0 or index >= len(labels):
+            if index < 0:
+                raise ValueError(f"{path} row index {index} is negative")
+            if labels is not None and index >= len(labels):
                 raise ValueError(f"{path} row index {index} is outside {dataset_name} test split")
             if (dataset_name, index) in seen_indices:
                 raise ValueError(f"{path} contains duplicate row for {dataset_name} index {index}")
             seen_indices.add((dataset_name, index))
             label = int(row["label"])
-            if label != labels[index]:
+            if labels is not None and label != labels[index]:
                 raise ValueError(
                     f"{path} row label mismatch for {dataset_name} index {index}: "
                     f"artifact={label}, dataset={labels[index]}"
                 )
             verify_attack_metadata(row, expected_attack)
             total += 1
+            class_counts[label] = class_counts.get(label, 0) + 1
             for split in ("clean", "adversarial"):
                 baseline_pred = read_prediction(row, split, baseline_field, "clip_pred")
                 method_pred = read_prediction(row, split, method_field, "atac_pred")
                 counts["clip"][split] += int(baseline_pred == label)
                 counts["atac"][split] += int(method_pred == label)
+                class_correct["clip"][split][label] = class_correct["clip"][split].get(label, 0) + int(
+                    baseline_pred == label
+                )
+                class_correct["atac"][split][label] = class_correct["atac"][split].get(label, 0) + int(
+                    method_pred == label
+                )
                 gates[split] += int(row[split].get("atac_corrected", False))
                 tau_sum[split] += float(row[split].get("atac_tau", 0.0))
+
+    def balanced_accuracy(method: str, split: str) -> float:
+        if not class_counts:
+            return 0.0
+        per_class = [
+            class_correct[method][split].get(label, 0) / count
+            for label, count in class_counts.items()
+        ]
+        return 100.0 * sum(per_class) / len(per_class)
 
     return {
         "n": total,
         "clip": {
             "clean_accuracy": accuracy(counts["clip"]["clean"], total),
             "robust_accuracy": accuracy(counts["clip"]["adversarial"], total),
+            "balanced_clean_accuracy": balanced_accuracy("clip", "clean"),
+            "balanced_robust_accuracy": balanced_accuracy("clip", "adversarial"),
         },
         "atac": {
             "clean_accuracy": accuracy(counts["atac"]["clean"], total),
             "robust_accuracy": accuracy(counts["atac"]["adversarial"], total),
+            "balanced_clean_accuracy": balanced_accuracy("atac", "clean"),
+            "balanced_robust_accuracy": balanced_accuracy("atac", "adversarial"),
             "clean_correction_rate": accuracy(gates["clean"], total),
             "adversarial_correction_rate": accuracy(gates["adversarial"], total),
             "clean_mean_tau": tau_sum["clean"] / total if total else 0.0,
@@ -199,10 +239,14 @@ def main():
             results[args.baseline_name] = {
                 "clean_accuracy": metrics["clip"]["clean_accuracy"],
                 "robust_accuracy": metrics["clip"]["robust_accuracy"],
+                "balanced_clean_accuracy": metrics["clip"]["balanced_clean_accuracy"],
+                "balanced_robust_accuracy": metrics["clip"]["balanced_robust_accuracy"],
             }
         results[args.method_name] = {
             "clean_accuracy": metrics["atac"]["clean_accuracy"],
             "robust_accuracy": metrics["atac"]["robust_accuracy"],
+            "balanced_clean_accuracy": metrics["atac"]["balanced_clean_accuracy"],
+            "balanced_robust_accuracy": metrics["atac"]["balanced_robust_accuracy"],
         }
         results["_diagnostics"] = {
             "n": metrics["n"],

@@ -6,6 +6,7 @@
 - Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
 - Added CIFAR-100 artifact generation and scoring for the same PGD setting as a second official target.
 - Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
+- The evaluator now reports top-line and balanced clean/robust accuracies from prediction artifacts, with attack metadata and duplicate-index checks.
 - GPU jobs completed end-to-end on CIFAR-10 and CIFAR-100 after fixing the recovery direction, and the current validated milestone is `core_claim_plus`.
 - The official code release at `https://github.com/kylin0421/ATAC` confirms the implemented correction direction: it computes `f_adv - f_aug` drifts and applies `f_adv - alpha * mean_drift`, equivalent to moving toward augmented-view embeddings.
 
@@ -15,6 +16,7 @@
 - Full strict evaluation completed in job `18f58c52-c48`:
   - CIFAR-10 PGD-4: CLIP clean/robust 87.38/0.35; ATAC clean/robust 81.68/87.97.
   - CIFAR-100 PGD-4: CLIP clean/robust 62.64/0.16; ATAC clean/robust 57.09/71.53.
+- Balanced accuracies are included in `scoring/scores.json`; for the full CIFAR test splits they match the corresponding top-line accuracies because each class has the same number of examples.
 - The paper-reported CIFAR-100 CLIP robust baseline is 0.05, corresponding to only five successful robust classifications on the 10,000-image test set. The reproduced raw baseline is 0.16 (16 images), which is still effectively collapsed but exceeds the validator's ratio threshold for near-zero values. `scores.json` therefore keeps the CIFAR-100 ATAC result as an official score and treats that baseline as a documented diagnostic from the raw artifact rather than a scored paper-consistency comparison.
 - First GPU job on 512 examples: CLIP clean/robust accuracy 89.06/0.20; ATAC clean/robust accuracy 88.67/0.00.
 - Corrected GPU job on 512 examples at epsilon 4/255: CLIP clean/robust accuracy 89.06/0.39; ATAC clean/robust accuracy 84.57/88.09.

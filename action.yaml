@@ -1,6 +1,6 @@
-# Train/test scoring completed and passed review.
+# Reproduction packaged and validation passed.
 action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardened download.sh public fetches with fail-fast curl, temp files, and checksum-before-publish; packaging validation passes."
+notes: "ATAC reproduced on full CIFAR-10 and CIFAR-100 PGD-4 artifacts; scoring includes robust, clean, and balanced metrics; python validate.py --compare passes."

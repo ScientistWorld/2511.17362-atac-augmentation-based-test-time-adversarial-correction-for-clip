@@ -4,11 +4,15 @@
       "results": {
         "clip": {
           "clean_accuracy": 87.38,
-          "robust_accuracy": 0.35
+          "robust_accuracy": 0.35,
+          "balanced_clean_accuracy": 87.38,
+          "balanced_robust_accuracy": 0.35000000000000003
         },
         "atac": {
           "clean_accuracy": 81.68,
-          "robust_accuracy": 87.97
+          "robust_accuracy": 87.97,
+          "balanced_clean_accuracy": 81.67999999999999,
+          "balanced_robust_accuracy": 87.97
         },
         "_diagnostics": {
           "n": 10000,
@@ -23,7 +27,9 @@
       "results": {
         "atac": {
           "clean_accuracy": 57.09,
-          "robust_accuracy": 71.53
+          "robust_accuracy": 71.53,
+          "balanced_clean_accuracy": 57.09,
+          "balanced_robust_accuracy": 71.53
         },
         "_diagnostics": {
           "n": 10000,
