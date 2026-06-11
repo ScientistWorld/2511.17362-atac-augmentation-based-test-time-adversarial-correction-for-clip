@@ -197,6 +197,18 @@ htmlcov/
 # Python
 __pycache__/
 *.pyc
+data/downloads/
+checkpoints/*
+!checkpoints/.gitkeep
+logs/*
+!logs/.gitkeep
+tmp/*
+!tmp/.gitkeep
+scoring/scores.json
+method/outputs/
+baseline/outputs/
+.cache/
+*.pyc
 *.pyo
 
 # Build artifacts

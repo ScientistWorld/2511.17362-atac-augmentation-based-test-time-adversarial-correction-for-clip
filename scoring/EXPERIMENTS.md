@@ -57,3 +57,8 @@ Delete this comment block and fill in your actual experiments below.
 <!-- This is high-level only. Explain WHAT the experiment is trying to show, NOT HOW the method works. -->
 
 <!-- The experiment headings here should EXACTLY match the experiment-name keys in your scores.json. -->
+# Experiments
+
+## cifar10_pgd4_atac
+
+This experiment checks whether a zero-shot CLIP defense improves classification accuracy on adversarial CIFAR-10 images while keeping clean-image accuracy usable. It is the minimum benchmark for the paper's central robustness-without-finetuning claim.

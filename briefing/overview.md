@@ -12,3 +12,8 @@
 ## Key Results
 
 <!-- 2-3 bullet points: main findings or numbers in bullet points -->
+# Overview
+
+ATAC is a test-time defense for CLIP zero-shot classification. It uses how CLIP image embeddings move under simple augmentations to detect adversarially perturbed inputs and correct their embeddings before classification.
+
+This workspace packages a core CIFAR-10 reproduction: generate 10-step PGD adversarial examples for CLIP ViT-B/32, run both undefended CLIP and ATAC, and score robust accuracy together with clean accuracy.

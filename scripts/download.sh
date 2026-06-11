@@ -1,30 +1,23 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
-#
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# Downloads required external resources.
+# Estimated download size: 501 MiB compressed/on disk
+#   - CIFAR-10 python archive: 163 MiB download, 178 MiB extracted
+#   - OpenAI CLIP ViT-B/32 checkpoint: 338 MiB
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
+mkdir -p data/downloads tmp
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+if [ ! -e data/downloads/ViT-B-32.pt ]; then
+  curl -L \
+    https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt \
+    -o data/downloads/ViT-B-32.pt
+  echo "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af  data/downloads/ViT-B-32.pt" | sha256sum -c -
+fi
+
+if [ ! -e data/downloads/cifar-10 ]; then
+  curl -L https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz -o tmp/cifar-10-python.tar.gz
+  tar -xzf tmp/cifar-10-python.tar.gz -C tmp
+  mv tmp/cifar-10-batches-py data/downloads/cifar-10
+fi

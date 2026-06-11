@@ -48,3 +48,13 @@ Delete this comment block and fill in your actual targets below.
 <!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
 
 <!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+# Targets
+
+Primary target:
+- Improve `robust_accuracy` on `cifar10_pgd4_atac`.
+
+Constraint target:
+- Maintain `clean_accuracy`; improvements that gain robustness by destroying clean utility do not satisfy the paper's claim.
+
+Diagnostics:
+- For ATAC-style methods, adversarial examples should have substantially higher consistency/correction rates than clean examples.

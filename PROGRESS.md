@@ -2,36 +2,23 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Implemented ATAC for CLIP ViT-B/32 using the paper's five augmentations, latent drift consistency gate, threshold 0.85, and correction step size 7.
+- Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
+- Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- Pending compute job. Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the GPU job to produce actual predictions and scores.
+- If the core CIFAR-10 result supports the claim, expand to another dataset or an additional attack setting.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- No job result yet.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- The first job defaults to a 512-example CIFAR-10 subset to validate the core claim within a quick GPU run. The attack, model architecture, prompts, and ATAC procedure match the paper's CIFAR-10 setting.

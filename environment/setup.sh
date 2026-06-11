@@ -16,4 +16,5 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system --index-url https://download.pytorch.org/whl/cu121 torch torchvision
+uv pip install --system ftfy regex tqdm git+https://github.com/openai/CLIP.git

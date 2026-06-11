@@ -92,3 +92,8 @@ sequence-processing component. ...
 
 Delete this comment block and fill in your actual direction below.
 -->
+# Direction
+
+This gym is for inference-time adversarial robustness of CLIP-style zero-shot classifiers. Work should stay in the family of test-time defenses, feature corrections, prompt/image transformations, or related CLIP inference modifications.
+
+Do not switch to supervised CIFAR-10 training or a task-specific classifier to beat the numbers. Such methods solve a different problem than the paper.

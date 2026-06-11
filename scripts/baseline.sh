@@ -1,4 +1,8 @@
 #!/bin/bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+python -m baseline.clip_no_defense "$@"
 # Run a baseline method from the paper.
 #
 # Baselines are simple reference methods the paper compares against. 

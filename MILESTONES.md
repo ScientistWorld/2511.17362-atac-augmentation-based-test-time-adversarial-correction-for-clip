@@ -15,7 +15,9 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-11 14:55] - none
+- Read the paper and identified ATAC's core computation: augmentation-induced CLIP embedding drifts, cosine consistency gate, and feature correction.
+- Implemented the method and evaluation scaffold, but no compute job has completed yet.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped.

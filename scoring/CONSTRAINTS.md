@@ -76,3 +76,13 @@ Example checklist (for the sentiment analysis example above):
 ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
 
 -->
+# Constraints
+
+Hold fixed for comparable scores:
+- Dataset: CIFAR-10 test split from `data/downloads/cifar-10`.
+- Class prompts: `a photo of a {class}.` for the 10 CIFAR-10 class names.
+- Backbone for the reference experiment: OpenAI CLIP ViT-B/32 checkpoint.
+- Attack: untargeted PGD, epsilon 4/255, step size 1/255, 10 steps, random start.
+- Metrics: report robust and clean accuracy on the same evaluated sample set.
+
+Future methods may change inference-time defenses, but should not weaken the attack, change labels, use training labels from the test set, or score on a different sample set without creating a clearly named new experiment.

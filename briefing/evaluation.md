@@ -13,3 +13,16 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 ## Evaluation Protocol
 
 <!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+# Evaluation
+
+The core experiment is `cifar10_pgd4_atac`.
+
+Metrics:
+- `robust_accuracy`: percent of adversarial CIFAR-10 examples classified correctly.
+- `clean_accuracy`: percent of clean CIFAR-10 examples classified correctly. This is the retained-utility constraint.
+- `clean_correction_rate` and `adversarial_correction_rate`: diagnostic rates for methods that emit a correction decision.
+- `clean_mean_tau` and `adversarial_mean_tau`: diagnostic consistency scores when available.
+
+The standard artifact is a JSONL file with one record per image containing the true label and predictions for clean and adversarial inputs. Run `scripts/evaluate.sh <predictions.jsonl>` to write `scoring/scores.json`.
+
+The evaluator is method-agnostic: it only reads predictions and does not import `method/`.
