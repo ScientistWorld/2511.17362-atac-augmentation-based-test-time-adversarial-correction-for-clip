@@ -1,6 +1,5 @@
-# Reproduction packaged and validation passed.
 action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed; evaluator generalized for future methods, method-agnostic docs aligned with scoring, and validation checks pass."
+notes: "ATAC reproduced on full CIFAR-10 and CIFAR-100 PGD-4 settings; packaging cleanup committed and python validate.py --compare passes."
