@@ -4,18 +4,18 @@
       "results": {
         "clip": {
           "clean_accuracy": 89.0625,
-          "robust_accuracy": 0.1953125
+          "robust_accuracy": 0.390625
         },
         "atac": {
           "clean_accuracy": 84.5703125,
-          "robust_accuracy": 89.0625
+          "robust_accuracy": 88.28125
         },
         "_diagnostics": {
           "n": 512,
           "clean_correction_rate": 6.0546875,
-          "adversarial_correction_rate": 98.2421875,
+          "adversarial_correction_rate": 97.8515625,
           "clean_mean_tau": 0.7862901736516505,
-          "adversarial_mean_tau": 0.9068549394141883
+          "adversarial_mean_tau": 0.9055617810226977
         }
       }
     },
@@ -23,18 +23,18 @@
       "results": {
         "clip": {
           "clean_accuracy": 89.0625,
-          "robust_accuracy": 11.1328125
+          "robust_accuracy": 9.9609375
         },
         "atac": {
           "clean_accuracy": 84.5703125,
-          "robust_accuracy": 52.9296875
+          "robust_accuracy": 64.2578125
         },
         "_diagnostics": {
           "n": 512,
           "clean_correction_rate": 6.0546875,
-          "adversarial_correction_rate": 59.375,
+          "adversarial_correction_rate": 74.0234375,
           "clean_mean_tau": 0.7862901736516505,
-          "adversarial_mean_tau": 0.8554514411371201
+          "adversarial_mean_tau": 0.8718106944579631
         }
       }
     }
