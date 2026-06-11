@@ -20,10 +20,10 @@ DATASET_SPECS = {
 
 
 def expected_dataset_for_experiment(experiment_name: str) -> str | None:
-    if experiment_name.startswith("cifar10"):
-        return "cifar10"
     if experiment_name.startswith("cifar100"):
         return "cifar100"
+    if experiment_name.startswith("cifar10"):
+        return "cifar10"
     return None
 
 
