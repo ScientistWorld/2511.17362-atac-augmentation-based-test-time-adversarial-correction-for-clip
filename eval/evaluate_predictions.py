@@ -77,27 +77,61 @@ def read_prediction(row: dict, split: str, preferred_field: str, fallback_field:
     return split_row[fallback_field]
 
 
+def optional_value(row: dict, primary: str, fallback: str, default):
+    if primary in row:
+        return row[primary]
+    return row.get(fallback, default)
+
+
+def infer_method_name(experiment_name: str, path: Path) -> str:
+    stem = path.stem
+    if stem.endswith("_predictions"):
+        stem = stem[: -len("_predictions")]
+    expected_dataset = expected_dataset_for_experiment(experiment_name)
+    if expected_dataset and stem.startswith(f"{expected_dataset}_pgd4_"):
+        return stem[len(f"{expected_dataset}_pgd4_") :]
+    parts = experiment_name.split("_")
+    return parts[-1] if parts else stem
+
+
+def prediction_fields(row: dict, artifact_method_name: str, include_baseline: bool) -> dict[str, str]:
+    clean = row["clean"]
+    adversarial = row["adversarial"]
+    fields = {}
+    if include_baseline:
+        if "baseline_pred" in clean and "baseline_pred" in adversarial:
+            fields["clip"] = "baseline_pred"
+        elif "clip_pred" in clean and "clip_pred" in adversarial:
+            fields["clip"] = "clip_pred"
+    if "method_pred" in clean and "method_pred" in adversarial:
+        fields[artifact_method_name] = "method_pred"
+    elif "atac_pred" in clean and "atac_pred" in adversarial:
+        fields[artifact_method_name] = "atac_pred"
+    reserved = {"baseline_pred", "clip_pred", "method_pred", "atac_pred"}
+    for field in sorted(set(clean) & set(adversarial)):
+        if field.endswith("_pred") and field not in reserved:
+            fields[field[: -len("_pred")]] = field
+    if not fields:
+        raise ValueError("Prediction row does not contain any recognized *_pred fields")
+    return fields
+
+
 def evaluate_file(
     experiment_name: str,
     path: Path,
-    baseline_field: str,
-    method_field: str,
+    artifact_method_name: str,
     label_cache: dict[str, list[int] | None],
     expected_attack: dict | None,
+    include_baseline: bool,
 ):
-    counts = {
-        "clip": {"clean": 0, "adversarial": 0},
-        "atac": {"clean": 0, "adversarial": 0},
-    }
+    counts: dict[str, dict[str, int]] = {}
     class_counts = {}
-    class_correct = {
-        "clip": {"clean": {}, "adversarial": {}},
-        "atac": {"clean": {}, "adversarial": {}},
-    }
+    class_correct: dict[str, dict[str, dict[int, int]]] = {}
     gates = {"clean": 0, "adversarial": 0}
     tau_sum = {"clean": 0.0, "adversarial": 0.0}
     expected_dataset = expected_dataset_for_experiment(experiment_name)
     seen_indices = set()
+    selected_fields: dict[str, str] | None = None
     total = 0
     with path.open() as handle:
         for line in handle:
@@ -126,21 +160,26 @@ def evaluate_file(
                     f"artifact={label}, dataset={labels[index]}"
                 )
             verify_attack_metadata(row, expected_attack)
+            fields = prediction_fields(row, artifact_method_name, include_baseline)
+            if selected_fields is None:
+                selected_fields = fields
+                for method_name in selected_fields:
+                    counts[method_name] = {"clean": 0, "adversarial": 0}
+                    class_correct[method_name] = {"clean": {}, "adversarial": {}}
+            elif fields != selected_fields:
+                raise ValueError(f"{path} changes prediction fields across rows")
             total += 1
             class_counts[label] = class_counts.get(label, 0) + 1
             for split in ("clean", "adversarial"):
-                baseline_pred = read_prediction(row, split, baseline_field, "clip_pred")
-                method_pred = read_prediction(row, split, method_field, "atac_pred")
-                counts["clip"][split] += int(baseline_pred == label)
-                counts["atac"][split] += int(method_pred == label)
-                class_correct["clip"][split][label] = class_correct["clip"][split].get(label, 0) + int(
-                    baseline_pred == label
-                )
-                class_correct["atac"][split][label] = class_correct["atac"][split].get(label, 0) + int(
-                    method_pred == label
-                )
-                gates[split] += int(row[split].get("atac_corrected", False))
-                tau_sum[split] += float(row[split].get("atac_tau", 0.0))
+                split_row = row[split]
+                for method_name, field_name in selected_fields.items():
+                    correct = int(int(split_row[field_name]) == label)
+                    counts[method_name][split] += correct
+                    class_correct[method_name][split][label] = (
+                        class_correct[method_name][split].get(label, 0) + correct
+                    )
+                gates[split] += int(optional_value(row[split], "method_corrected", "atac_corrected", False))
+                tau_sum[split] += float(optional_value(row[split], "method_tau", "atac_tau", 0.0))
 
     def balanced_accuracy(method: str, split: str) -> float:
         if not class_counts:
@@ -153,17 +192,16 @@ def evaluate_file(
 
     return {
         "n": total,
-        "clip": {
-            "clean_accuracy": accuracy(counts["clip"]["clean"], total),
-            "robust_accuracy": accuracy(counts["clip"]["adversarial"], total),
-            "balanced_clean_accuracy": balanced_accuracy("clip", "clean"),
-            "balanced_robust_accuracy": balanced_accuracy("clip", "adversarial"),
+        "methods": {
+            method_name: {
+                "clean_accuracy": accuracy(split_counts["clean"], total),
+                "robust_accuracy": accuracy(split_counts["adversarial"], total),
+                "balanced_clean_accuracy": balanced_accuracy(method_name, "clean"),
+                "balanced_robust_accuracy": balanced_accuracy(method_name, "adversarial"),
+            }
+            for method_name, split_counts in counts.items()
         },
-        "atac": {
-            "clean_accuracy": accuracy(counts["atac"]["clean"], total),
-            "robust_accuracy": accuracy(counts["atac"]["adversarial"], total),
-            "balanced_clean_accuracy": balanced_accuracy("atac", "clean"),
-            "balanced_robust_accuracy": balanced_accuracy("atac", "adversarial"),
+        "diagnostics": {
             "clean_correction_rate": accuracy(gates["clean"], total),
             "adversarial_correction_rate": accuracy(gates["adversarial"], total),
             "clean_mean_tau": tau_sum["clean"] / total if total else 0.0,
@@ -172,20 +210,22 @@ def evaluate_file(
     }
 
 
-def parse_prediction_specs(specs: list[str]) -> list[tuple[str, Path]]:
+def parse_prediction_specs(specs: list[str], method_name_override: str | None) -> list[tuple[str, Path, str]]:
     parsed = []
     for spec in specs:
         if "=" in spec:
             name, path = spec.split("=", 1)
-            parsed.append((name, Path(path)))
+            path = Path(path)
+            parsed.append((name, path, method_name_override or infer_method_name(name, path)))
         else:
             path = Path(spec)
-            parsed.append((path.stem, path))
+            name = path.stem
+            parsed.append((name, path, method_name_override or infer_method_name(name, path)))
     return parsed
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Evaluate CLIP/ATAC prediction JSONL artifacts.")
+    parser = argparse.ArgumentParser(description="Evaluate prediction JSONL artifacts.")
     parser.add_argument(
         "--predictions",
         nargs="+",
@@ -196,10 +236,7 @@ def main():
         help="Prediction artifact specs, either PATH or EXPERIMENT_NAME=PATH.",
     )
     parser.add_argument("--output", type=Path, default=Path("scoring/scores.json"))
-    parser.add_argument("--baseline-name", default="clip")
-    parser.add_argument("--method-name", default="atac")
-    parser.add_argument("--baseline-field", default="baseline_pred")
-    parser.add_argument("--method-field", default="method_pred")
+    parser.add_argument("--method-name", default=None, help="Override inferred method name for all artifacts.")
     parser.add_argument("--require-pgd4-metadata", action="store_true")
     parser.add_argument(
         "--omit-baseline-for",
@@ -225,36 +262,19 @@ def main():
     scores = {"experiments": {}}
     label_cache = {}
     omit_baseline_for = set(args.omit_baseline_for)
-    for experiment_name, predictions_path in parse_prediction_specs(args.predictions):
+    for experiment_name, predictions_path, artifact_method_name in parse_prediction_specs(
+        args.predictions, args.method_name
+    ):
         metrics = evaluate_file(
             experiment_name,
             predictions_path,
-            args.baseline_field,
-            args.method_field,
+            artifact_method_name,
             label_cache,
             expected_attack,
+            include_baseline=experiment_name not in omit_baseline_for,
         )
-        results = {}
-        if experiment_name not in omit_baseline_for:
-            results[args.baseline_name] = {
-                "clean_accuracy": metrics["clip"]["clean_accuracy"],
-                "robust_accuracy": metrics["clip"]["robust_accuracy"],
-                "balanced_clean_accuracy": metrics["clip"]["balanced_clean_accuracy"],
-                "balanced_robust_accuracy": metrics["clip"]["balanced_robust_accuracy"],
-            }
-        results[args.method_name] = {
-            "clean_accuracy": metrics["atac"]["clean_accuracy"],
-            "robust_accuracy": metrics["atac"]["robust_accuracy"],
-            "balanced_clean_accuracy": metrics["atac"]["balanced_clean_accuracy"],
-            "balanced_robust_accuracy": metrics["atac"]["balanced_robust_accuracy"],
-        }
-        results["_diagnostics"] = {
-            "n": metrics["n"],
-            "clean_correction_rate": metrics["atac"]["clean_correction_rate"],
-            "adversarial_correction_rate": metrics["atac"]["adversarial_correction_rate"],
-            "clean_mean_tau": metrics["atac"]["clean_mean_tau"],
-            "adversarial_mean_tau": metrics["atac"]["adversarial_mean_tau"],
-        }
+        results = dict(metrics["methods"])
+        results["_diagnostics"] = {"n": metrics["n"], **metrics["diagnostics"]}
         scores["experiments"][experiment_name] = {
             "results": results
         }

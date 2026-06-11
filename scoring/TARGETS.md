@@ -8,4 +8,4 @@ Constraint target:
 - Maintain balanced clean and robust accuracy; gains should not come from concentrating performance on a small subset of classes.
 
 Diagnostics:
-- For ATAC-style methods, adversarial examples should have substantially higher consistency/correction rates than clean examples.
+- If a method emits optional correction or consistency diagnostics, adversarial examples should show stronger intervention signals than clean examples.

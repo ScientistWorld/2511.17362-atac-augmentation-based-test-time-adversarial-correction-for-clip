@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "ATAC reproduced on full CIFAR-10 and CIFAR-100 PGD-4 artifacts; scoring includes robust, clean, and balanced metrics; python validate.py --compare passes."
+notes: "Final verification passed; evaluator generalized for future methods, method-agnostic docs aligned with scoring, and validation checks pass."
