@@ -274,10 +274,22 @@ def main():
             include_baseline=experiment_name not in omit_baseline_for,
         )
         results = dict(metrics["methods"])
-        results["_diagnostics"] = {"n": metrics["n"], **metrics["diagnostics"]}
-        scores["experiments"][experiment_name] = {
-            "results": results
-        }
+        experiment = scores["experiments"].setdefault(experiment_name, {"results": {}})
+        for method_name, method_scores in results.items():
+            if method_name == "clip" and method_name in experiment["results"]:
+                continue
+            if method_name in experiment["results"]:
+                raise ValueError(f"Duplicate scores for method {method_name} in {experiment_name}")
+            experiment["results"][method_name] = method_scores
+        diagnostics = experiment["results"].setdefault("_diagnostics", {"artifacts": []})
+        diagnostics["artifacts"].append(
+            {
+                "path": str(predictions_path),
+                "artifact_method": artifact_method_name,
+                "n": metrics["n"],
+                **metrics["diagnostics"],
+            }
+        )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(scores, indent=2) + "\n")
     print(json.dumps(scores, indent=2))

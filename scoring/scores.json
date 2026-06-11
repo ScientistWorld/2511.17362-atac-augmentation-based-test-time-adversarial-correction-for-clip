@@ -1,5 +1,28 @@
 {
   "experiments": {
+    "cifar100_pgd4_atac": {
+      "results": {
+        "atac": {
+          "clean_accuracy": 57.09,
+          "robust_accuracy": 71.53,
+          "balanced_clean_accuracy": 57.09,
+          "balanced_robust_accuracy": 71.53
+        },
+        "_diagnostics": {
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar100_pgd4_atac_predictions.jsonl",
+              "artifact_method": "atac",
+              "n": 10000,
+              "clean_correction_rate": 8.91,
+              "adversarial_correction_rate": 98.69,
+              "clean_mean_tau": 0.7913900284409523,
+              "adversarial_mean_tau": 0.9112591053783894
+            }
+          ]
+        }
+      }
+    },
     "cifar10_pgd4_atac": {
       "results": {
         "clip": {
@@ -15,28 +38,17 @@
           "balanced_robust_accuracy": 87.97
         },
         "_diagnostics": {
-          "n": 10000,
-          "clean_correction_rate": 7.27,
-          "adversarial_correction_rate": 98.39,
-          "clean_mean_tau": 0.7875034823417664,
-          "adversarial_mean_tau": 0.9077627175033093
-        }
-      }
-    },
-    "cifar100_pgd4_atac": {
-      "results": {
-        "atac": {
-          "clean_accuracy": 57.09,
-          "robust_accuracy": 71.53,
-          "balanced_clean_accuracy": 57.09,
-          "balanced_robust_accuracy": 71.53
-        },
-        "_diagnostics": {
-          "n": 10000,
-          "clean_correction_rate": 8.91,
-          "adversarial_correction_rate": 98.69,
-          "clean_mean_tau": 0.7913900284409523,
-          "adversarial_mean_tau": 0.9112591053783894
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar10_pgd4_atac_predictions.jsonl",
+              "artifact_method": "atac",
+              "n": 10000,
+              "clean_correction_rate": 7.27,
+              "adversarial_correction_rate": 98.39,
+              "clean_mean_tau": 0.7875034823417664,
+              "adversarial_mean_tau": 0.9077627175033093
+            }
+          ]
         }
       }
     }

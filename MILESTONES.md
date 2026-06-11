@@ -32,3 +32,8 @@
 - Re-checked the CIFAR-100 CLIP baseline reference against paper Table 2 and kept the paper value unchanged.
 - Updated scoring so the near-zero CIFAR-100 CLIP baseline remains a documented raw diagnostic instead of a paper-consistency comparison.
 - `python validate.py --compare` passes with CIFAR-10 CLIP/ATAC and CIFAR-100 ATAC official scores.
+
+### [2026-06-11 16:31] - core_claim_plus
+- Verified the default ATAC correction direction against the official code release and documented the equation/sign discrepancy in the method implementation.
+- Made the no-defense CLIP baseline standalone instead of importing from `method/`.
+- Updated `scripts/run.sh` to regenerate official artifacts through `scripts/reproduce.sh` before evaluation.

@@ -65,12 +65,13 @@ def atac_features(
     ]
     aug_features = [clip_encode_image(model, view) for view in augmented]
     if drift_direction == "recovery":
-        # The prose describes correcting toward augmented-view embeddings. This
-        # is also the direction that reproduces the reported ATAC behavior.
+        # The paper's prose and official code release correct toward the
+        # augmented-view embeddings. The printed Eq. 4 sign is opposite; that
+        # variant is kept below for auditability because it does not reproduce
+        # the reported ATAC behavior.
         drifts = torch.stack([feature - base for feature in aug_features], dim=1)
     elif drift_direction == "paper-equation":
-        # Eq. 4 and the appendix pseudocode print the opposite sign. Kept for
-        # auditability because that sign does not reproduce the reported claim.
+        # Literal sign from Eq. 4: d_i = f_x - f_aug and f* = f_x + alpha*dbar.
         drifts = torch.stack([base - feature for feature in aug_features], dim=1)
     else:
         raise ValueError(f"Unknown drift direction: {drift_direction}")

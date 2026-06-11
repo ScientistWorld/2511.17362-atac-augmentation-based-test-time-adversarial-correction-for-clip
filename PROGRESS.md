@@ -9,6 +9,8 @@
 - The evaluator now reports top-line and balanced clean/robust accuracies from prediction artifacts, with attack metadata and duplicate-index checks.
 - GPU jobs completed end-to-end on CIFAR-10 and CIFAR-100 after fixing the recovery direction, and the current validated milestone is `core_claim_plus`.
 - The official code release at `https://github.com/kylin0421/ATAC` confirms the implemented correction direction: it computes `f_adv - f_aug` drifts and applies `f_adv - alpha * mean_drift`, equivalent to moving toward augmented-view embeddings.
+- `scripts/run.sh` now regenerates the official CIFAR-10/CIFAR-100 artifacts through `scripts/reproduce.sh` before scoring, so the scheduler entry point no longer depends on pre-existing ignored outputs.
+- The no-defense CLIP baseline is implemented independently in `baseline/` and no longer imports the ATAC method.
 
 ## Results
 
@@ -49,6 +51,7 @@
 - `README.md` and `manifest.json` are bind-mounted from `/dev/null` in this workspace and cannot be replaced from inside the container. The tracked repository versions are left untouched; reproduction deliverables are in the standard briefing, method, eval, scoring, scripts, and environment directories.
 - Job `0243e8df-d67` failed only in evaluation: `cifar100_pgd4_atac` matched the `cifar10` prefix because `cifar100` begins with the characters `cifar10`. The evaluator now checks `cifar100` first.
 - Validation initially rejected the CIFAR-100 CLIP baseline because 0.16 vs. the paper's 0.05 is a 3.2x ratio despite only an 11-image absolute difference. The reference value was re-checked against Table 2 and left unchanged; the standard evaluator now omits this near-zero baseline from automated scores while preserving the method result and raw artifact.
+- A packaging audit found that `scripts/run.sh` previously evaluated existing ignored outputs instead of regenerating them. This has been fixed by routing the job entry point through `scripts/reproduce.sh`.
 
 ## Deviations from Paper
 
