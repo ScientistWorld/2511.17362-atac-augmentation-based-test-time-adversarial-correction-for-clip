@@ -15,7 +15,7 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 <!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
 # Evaluation
 
-The official packaged experiment is `cifar10_pgd4_atac`, which evaluates zero-shot classification under an L-infinity PGD attack with epsilon 4/255.
+The official packaged experiments are `cifar10_pgd4_atac` and `cifar100_pgd4_atac`, which evaluate zero-shot classification under an L-infinity PGD attack with epsilon 4/255.
 
 Metrics:
 - `robust_accuracy`: percent of adversarial CIFAR-10 examples classified correctly.
@@ -23,6 +23,6 @@ Metrics:
 - `clean_correction_rate` and `adversarial_correction_rate`: diagnostic rates for methods that emit a correction decision.
 - `clean_mean_tau` and `adversarial_mean_tau`: diagnostic consistency scores when available.
 
-The standard artifact is a JSONL file with one record per image containing the true label and predictions for clean and adversarial inputs. Run `scripts/evaluate.sh <predictions.jsonl>` to write `scoring/scores.json`.
+The standard artifact is a JSONL file with one record per image containing the true label and predictions for clean and adversarial inputs. Preferred prediction fields are `baseline_pred` and `method_pred`; legacy `clip_pred` and `atac_pred` fields are also accepted. Run `scripts/evaluate.sh <experiment=predictions.jsonl>` to write `scoring/scores.json`.
 
 The evaluator is method-agnostic: it only reads predictions and does not import `method/`.

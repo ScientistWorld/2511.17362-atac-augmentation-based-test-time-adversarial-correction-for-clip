@@ -166,12 +166,16 @@ def run(args):
                     "index": int(indices[row].item()),
                     "label": int(labels[row].item()),
                     "clean": {
+                        "baseline_pred": int(clean_clip_pred[row].item()),
+                        "method_pred": int(clean_atac_pred[row].item()),
                         "clip_pred": int(clean_clip_pred[row].item()),
                         "atac_pred": int(clean_atac_pred[row].item()),
                         "atac_tau": float(clean_tau[row].item()),
                         "atac_corrected": bool(clean_gate[row].item()),
                     },
                     "adversarial": {
+                        "baseline_pred": int(adv_clip_pred[row].item()),
+                        "method_pred": int(adv_atac_pred[row].item()),
                         "clip_pred": int(adv_clip_pred[row].item()),
                         "atac_pred": int(adv_atac_pred[row].item()),
                         "atac_tau": float(adv_tau[row].item()),
