@@ -62,7 +62,3 @@ Delete this comment block and fill in your actual experiments below.
 ## cifar10_pgd4_atac
 
 This experiment checks whether a zero-shot CLIP defense improves classification accuracy on adversarial CIFAR-10 images while keeping clean-image accuracy usable. It is the minimum benchmark for the paper's central robustness-without-finetuning claim.
-
-## cifar100_pgd4_atac
-
-This experiment checks whether the same robustness claim transfers from the coarse 10-class CIFAR setting to the finer 100-class CIFAR setting under the same adversarial threat model. It broadens the benchmark without changing the task family or evaluation protocol.

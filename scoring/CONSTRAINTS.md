@@ -79,8 +79,8 @@ ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
 # Constraints
 
 Hold fixed for comparable scores:
-- Dataset: CIFAR-10 and CIFAR-100 test splits from `data/downloads/`.
-- Class prompts: `a photo of a {class}.` for the relevant CIFAR class names.
+- Dataset: CIFAR-10 test split from `data/downloads/cifar-10`.
+- Class prompts: `a photo of a {class}.` for the 10 CIFAR-10 class names.
 - Backbone for the reference experiment: OpenAI CLIP ViT-B/32 checkpoint.
 - Attack: untargeted PGD, epsilon 4/255, step size 1/255, 10 steps, random start.
 - Metrics: report robust and clean accuracy on the same evaluated sample set.
