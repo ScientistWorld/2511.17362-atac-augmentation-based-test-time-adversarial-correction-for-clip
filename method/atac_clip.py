@@ -165,6 +165,13 @@ def run(args):
                     "dataset": args.dataset,
                     "index": int(indices[row].item()),
                     "label": int(labels[row].item()),
+                    "attack": {
+                        "type": "pgd_linf",
+                        "epsilon": float(args.epsilon),
+                        "step_size": float(args.step_size),
+                        "steps": int(args.attack_steps),
+                        "random_start": not args.no_random_start,
+                    },
                     "clean": {
                         "baseline_pred": int(clean_clip_pred[row].item()),
                         "method_pred": int(clean_atac_pred[row].item()),

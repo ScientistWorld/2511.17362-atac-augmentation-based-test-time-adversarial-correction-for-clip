@@ -2,7 +2,6 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-bash scripts/download.sh
 bash scripts/method.sh \
   --dataset cifar10 \
   --limit "${ATAC_CIFAR10_LIMIT:-${ATAC_LIMIT:-10000}}" \

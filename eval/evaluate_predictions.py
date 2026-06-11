@@ -1,6 +1,56 @@
 import argparse
 import json
+import math
 from pathlib import Path
+
+from data.cifar10 import CIFAR10Test
+from data.cifar100 import CIFAR100Test
+
+
+DATASET_SPECS = {
+    "cifar10": {
+        "root": Path("data/downloads/cifar-10"),
+        "loader": CIFAR10Test,
+    },
+    "cifar100": {
+        "root": Path("data/downloads/cifar-100"),
+        "loader": CIFAR100Test,
+    },
+}
+
+
+def expected_dataset_for_experiment(experiment_name: str) -> str | None:
+    if experiment_name.startswith("cifar10"):
+        return "cifar10"
+    if experiment_name.startswith("cifar100"):
+        return "cifar100"
+    return None
+
+
+def dataset_labels(dataset_name: str, cache: dict[str, list[int]]) -> list[int]:
+    if dataset_name not in DATASET_SPECS:
+        raise ValueError(f"Unsupported dataset in prediction artifact: {dataset_name}")
+    if dataset_name not in cache:
+        spec = DATASET_SPECS[dataset_name]
+        dataset = spec["loader"](spec["root"])
+        cache[dataset_name] = [int(label) for label in dataset.labels]
+    return cache[dataset_name]
+
+
+def verify_attack_metadata(row: dict, expected: dict | None) -> None:
+    if expected is None:
+        return
+    attack = row.get("attack")
+    if attack is None:
+        raise ValueError("Prediction row is missing required attack metadata")
+    if attack.get("type") != expected["type"]:
+        raise ValueError(f"Unexpected attack type: {attack.get('type')}")
+    for key in ("epsilon", "step_size"):
+        if not math.isclose(float(attack.get(key)), float(expected[key]), rel_tol=1e-6, abs_tol=1e-8):
+            raise ValueError(f"Unexpected attack {key}: {attack.get(key)}")
+    for key in ("steps", "random_start"):
+        if attack.get(key) != expected[key]:
+            raise ValueError(f"Unexpected attack {key}: {attack.get(key)}")
 
 
 def accuracy(correct: int, total: int) -> float:
@@ -14,20 +64,48 @@ def read_prediction(row: dict, split: str, preferred_field: str, fallback_field:
     return split_row[fallback_field]
 
 
-def evaluate_file(path: Path, baseline_field: str, method_field: str):
+def evaluate_file(
+    experiment_name: str,
+    path: Path,
+    baseline_field: str,
+    method_field: str,
+    label_cache: dict[str, list[int]],
+    expected_attack: dict | None,
+):
     counts = {
         "clip": {"clean": 0, "adversarial": 0},
         "atac": {"clean": 0, "adversarial": 0},
     }
     gates = {"clean": 0, "adversarial": 0}
     tau_sum = {"clean": 0.0, "adversarial": 0.0}
+    expected_dataset = expected_dataset_for_experiment(experiment_name)
+    seen_indices = set()
     total = 0
     with path.open() as handle:
         for line in handle:
             if not line.strip():
                 continue
             row = json.loads(line)
-            label = row["label"]
+            dataset_name = row.get("dataset")
+            if expected_dataset is not None and dataset_name != expected_dataset:
+                raise ValueError(
+                    f"{path} row has dataset {dataset_name}, expected {expected_dataset} "
+                    f"for experiment {experiment_name}"
+                )
+            labels = dataset_labels(dataset_name, label_cache)
+            index = int(row["index"])
+            if index < 0 or index >= len(labels):
+                raise ValueError(f"{path} row index {index} is outside {dataset_name} test split")
+            if (dataset_name, index) in seen_indices:
+                raise ValueError(f"{path} contains duplicate row for {dataset_name} index {index}")
+            seen_indices.add((dataset_name, index))
+            label = int(row["label"])
+            if label != labels[index]:
+                raise ValueError(
+                    f"{path} row label mismatch for {dataset_name} index {index}: "
+                    f"artifact={label}, dataset={labels[index]}"
+                )
+            verify_attack_metadata(row, expected_attack)
             total += 1
             for split in ("clean", "adversarial"):
                 baseline_pred = read_prediction(row, split, baseline_field, "clip_pred")
@@ -71,7 +149,10 @@ def main():
     parser.add_argument(
         "--predictions",
         nargs="+",
-        default=["cifar10_pgd4_atac=method/outputs/cifar10_pgd4_atac_predictions.jsonl"],
+        default=[
+            "cifar10_pgd4_atac=method/outputs/cifar10_pgd4_atac_predictions.jsonl",
+            "cifar100_pgd4_atac=method/outputs/cifar100_pgd4_atac_predictions.jsonl",
+        ],
         help="Prediction artifact specs, either PATH or EXPERIMENT_NAME=PATH.",
     )
     parser.add_argument("--output", type=Path, default=Path("scoring/scores.json"))
@@ -79,11 +160,30 @@ def main():
     parser.add_argument("--method-name", default="atac")
     parser.add_argument("--baseline-field", default="baseline_pred")
     parser.add_argument("--method-field", default="method_pred")
+    parser.add_argument("--require-pgd4-metadata", action="store_true")
     args = parser.parse_args()
 
+    expected_attack = None
+    if args.require_pgd4_metadata:
+        expected_attack = {
+            "type": "pgd_linf",
+            "epsilon": 4 / 255,
+            "step_size": 1 / 255,
+            "steps": 10,
+            "random_start": True,
+        }
+
     scores = {"experiments": {}}
+    label_cache = {}
     for experiment_name, predictions_path in parse_prediction_specs(args.predictions):
-        metrics = evaluate_file(predictions_path, args.baseline_field, args.method_field)
+        metrics = evaluate_file(
+            experiment_name,
+            predictions_path,
+            args.baseline_field,
+            args.method_field,
+            label_cache,
+            expected_attack,
+        )
         scores["experiments"][experiment_name] = {
                 "results": {
                     args.baseline_name: {

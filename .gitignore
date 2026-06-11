@@ -109,6 +109,7 @@ huggingface_hub/
 *_extracted/
 **/*_extracted/
 # Nvidia/CUDA lib dumps with underscore variants (beyond nvidia/cu*/)
+.nv/
 nvidia_libs/
 nvidia-libs/
 nvidia_wheels/
