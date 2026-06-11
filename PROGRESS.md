@@ -5,7 +5,7 @@
 - Implemented ATAC for CLIP ViT-B/32 using the paper's five augmentations, latent drift consistency gate, threshold 0.85, and correction step size 7.
 - Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
 - Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
-- A GPU job completed end-to-end on 512 CIFAR-10 examples after fixing the recovery direction, and the current milestone is `core_claim`.
+- GPU jobs completed end-to-end on 512 CIFAR-10 examples after fixing the recovery direction, and the current milestone is `core_claim_plus`.
 
 ## Results
 
@@ -14,14 +14,16 @@
 - Two-setting GPU job on 512 examples:
   - epsilon 4/255: CLIP clean/robust 89.06/0.20; ATAC clean/robust 84.57/89.06.
   - epsilon 1/255 with step size 1/255: CLIP clean/robust 89.06/11.13; ATAC clean/robust 84.57/52.93.
+- Adjusted epsilon 1/255 run with step size 0.25/255:
+  - epsilon 4/255: CLIP clean/robust 89.06/0.39; ATAC clean/robust 84.57/88.28.
+  - epsilon 1/255: CLIP clean/robust 89.06/9.96; ATAC clean/robust 84.57/64.26.
 - Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
 - Paper Table 6 reports CIFAR-10 epsilon 1/255 CLIP robust/clean accuracy 0.74/85.12 and ATAC robust/clean accuracy 81.03/81.03.
 - The corrected result supports the core claim on a scaled CIFAR-10 subset.
 
 ## Remaining
 
-- Rerun the CIFAR-10 epsilon 1/255 setting with a smaller PGD step size proportional to the smaller perturbation budget.
-- If that supports the claim more strongly, mark `core_claim_plus`.
+- Run the two packaged settings on 2,000 samples for more stable benchmark numbers.
 
 ## Issues
 

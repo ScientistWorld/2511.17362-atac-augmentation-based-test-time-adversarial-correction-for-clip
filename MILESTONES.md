@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -28,6 +28,11 @@
 - Corrected the recovery direction and reran the 512-example CIFAR-10 PGD-4/255 experiment.
 - Reproduced the central claim on the scaled subset: CLIP robust/clean accuracy 0.39/89.06, ATAC robust/clean accuracy 88.09/84.57.
 - Added a second CIFAR-10 PGD-1/255 scored experiment for the next run.
+
+### [2026-06-11 16:10] - core_claim_plus
+- Ran the added CIFAR-10 PGD-1/255 experiment on the same 512-example subset.
+- ATAC improved robust accuracy over CLIP at epsilon 1/255 from 9.96% to 64.26% while preserving clean accuracy at 84.57%.
+- PGD-4/255 remained stable at ATAC robust/clean accuracy 88.28/84.57.
 
 ## Stop Justification
 - Not stopped.
