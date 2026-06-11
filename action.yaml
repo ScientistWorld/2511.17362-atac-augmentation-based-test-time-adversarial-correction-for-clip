@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
-test: true
-milestone: core_claim
-notes: "Run CIFAR-100 PGD-4/255 ATAC on 2000 examples and evaluate it together with the existing CIFAR-10 artifact to push to core_claim_plus."
+test: false
+milestone: core_claim_plus
+notes: "Reproduced the core ATAC robustness claim on CIFAR-10 and CIFAR-100 PGD-4/255 subsets; workspace validated and packaged."

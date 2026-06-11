@@ -4,9 +4,9 @@
 
 - Implemented ATAC for CLIP ViT-B/32 using the paper's five augmentations, latent drift consistency gate, threshold 0.85, and correction step size 7.
 - Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
-- Added CIFAR-100 artifact generation for the same PGD setting; a GPU job is queued to score it.
+- Added CIFAR-100 artifact generation for the same PGD setting.
 - Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
-- GPU jobs completed end-to-end on CIFAR-10 after fixing the recovery direction, and the current validated milestone is `core_claim`.
+- GPU jobs completed end-to-end on CIFAR-10 and CIFAR-100 after fixing the recovery direction, and the current validated milestone is `core_claim_plus`.
 
 ## Results
 
@@ -21,12 +21,15 @@
 - Final 2,000-sample run:
   - epsilon 4/255: CLIP clean/robust 89.20/0.40; ATAC clean/robust 84.15/88.35.
 - Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
-- The corrected result supports the core claim on a scaled CIFAR-10 subset.
+- CIFAR-100 2,000-sample run:
+  - epsilon 4/255: CLIP clean/robust 63.25/0.20; ATAC clean/robust 57.80/71.55.
+- Paper Table 2 reports CIFAR-100 CLIP robust/clean accuracy 0.05/57.14 and ATAC robust/clean accuracy 86.27/52.65.
+- The corrected result supports the core claim on scaled CIFAR-10 and CIFAR-100 subsets.
 - The epsilon 1/255 exploratory run produced CLIP clean/robust 89.20/11.25 and ATAC clean/robust 84.15/67.90. Because the baseline robust accuracy is far from the paper's reported 0.74, this setting is excluded from official scoring until the attack protocol mismatch is resolved.
 
 ## Remaining
 
-- The next submitted job evaluates CIFAR-100 under the paper's main PGD-4/255 setting. Higher milestones beyond that would require adding more datasets from the paper, resolving the epsilon 1/255 protocol mismatch, or implementing adaptive/alternative attacks.
+- Higher milestones would require adding more datasets from the paper, resolving the epsilon 1/255 protocol mismatch, or implementing adaptive/alternative attacks.
 
 ## Issues
 
