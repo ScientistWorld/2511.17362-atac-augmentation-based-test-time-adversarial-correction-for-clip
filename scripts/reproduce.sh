@@ -3,8 +3,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 bash scripts/download.sh
-bash scripts/method.sh --limit "${ATAC_LIMIT:-512}" --batch-size "${ATAC_BATCH_SIZE:-32}"
-bash scripts/evaluate.sh method/outputs/cifar10_atac_predictions.jsonl
+bash scripts/method.sh \
+  --limit "${ATAC_LIMIT:-512}" \
+  --batch-size "${ATAC_BATCH_SIZE:-32}" \
+  --epsilon 0.01568627450980392 \
+  --output method/outputs/cifar10_pgd4_atac_predictions.jsonl
+bash scripts/method.sh \
+  --limit "${ATAC_LIMIT:-512}" \
+  --batch-size "${ATAC_BATCH_SIZE:-32}" \
+  --epsilon 0.00392156862745098 \
+  --output method/outputs/cifar10_pgd1_atac_predictions.jsonl
+bash scripts/evaluate.sh \
+  cifar10_pgd4_atac=method/outputs/cifar10_pgd4_atac_predictions.jsonl \
+  cifar10_pgd1_atac=method/outputs/cifar10_pgd1_atac_predictions.jsonl
 # Reproduce the paper's results end-to-end.
 #
 # This script runs inside the compute container and should call

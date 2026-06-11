@@ -2,8 +2,10 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-predictions="${1:-method/outputs/cifar10_atac_predictions.jsonl}"
-python -m eval.evaluate_predictions --predictions "$predictions" --output scoring/scores.json
+if [ "$#" -eq 0 ]; then
+  set -- "cifar10_pgd4_atac=method/outputs/cifar10_atac_predictions.jsonl"
+fi
+python -m eval.evaluate_predictions --predictions "$@" --output scoring/scores.json
 # Evaluation script — the standard way to evaluate work in this environment.
 #
 # This script must be SELF-CONTAINED using only code in eval/.

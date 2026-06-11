@@ -5,22 +5,24 @@
 - Implemented ATAC for CLIP ViT-B/32 using the paper's five augmentations, latent drift consistency gate, threshold 0.85, and correction step size 7.
 - Implemented CIFAR-10 artifact generation under the paper's 10-step PGD attack setting.
 - Implemented method-agnostic evaluation that reads prediction JSONL artifacts and writes `scoring/scores.json`.
-- A GPU job completed end-to-end on 512 CIFAR-10 examples, so the current milestone is `method_runs`.
+- A GPU job completed end-to-end on 512 CIFAR-10 examples after fixing the recovery direction, and the current milestone is `core_claim`.
 
 ## Results
 
 - First GPU job on 512 examples: CLIP clean/robust accuracy 89.06/0.20; ATAC clean/robust accuracy 88.67/0.00.
+- Corrected GPU job on 512 examples at epsilon 4/255: CLIP clean/robust accuracy 89.06/0.39; ATAC clean/robust accuracy 84.57/88.09.
 - Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
-- The first ATAC robust result is a failure, not a core-claim reproduction. The high adversarial correction rate with 0% robust accuracy indicated that the recovery vector was applied in the wrong direction, so the next job tests the corrected recovery direction toward augmented-view embeddings.
+- The corrected result supports the core claim on a scaled CIFAR-10 subset.
 
 ## Remaining
 
-- Rerun the CIFAR-10 PGD experiment with the corrected recovery direction.
-- If the core CIFAR-10 result supports the claim, expand to a larger sample or another setting.
+- Run the added CIFAR-10 epsilon 1/255 attack-budget setting.
+- If that supports the claim, optionally expand to a larger sample.
 
 ## Issues
 
 - The first completed run applied correction opposite to the empirically recovered semantic direction and destroyed adversarial accuracy.
+- Job log paths reported by the scheduler were not visible from this container, but local `logs/` and generated artifacts were available and sufficient to diagnose the run.
 
 ## Deviations from Paper
 

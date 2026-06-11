@@ -15,7 +15,7 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 <!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
 # Evaluation
 
-The core experiment is `cifar10_pgd4_atac`.
+The core experiment is `cifar10_pgd4_atac`. The additional packaged experiment is `cifar10_pgd1_atac`, which uses the same protocol with epsilon 1/255.
 
 Metrics:
 - `robust_accuracy`: percent of adversarial CIFAR-10 examples classified correctly.

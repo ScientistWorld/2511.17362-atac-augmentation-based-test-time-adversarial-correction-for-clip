@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -23,6 +23,11 @@
 - GPU smoke job completed successfully on 512 CIFAR-10 test images.
 - The attack/evaluation pipeline ran end-to-end and produced `scoring/scores.json`.
 - Results did not support the core claim yet: CLIP robust accuracy was 0.20%, while ATAC robust accuracy was 0.00%, indicating a correction-direction bug.
+
+### [2026-06-11 15:45] - core_claim
+- Corrected the recovery direction and reran the 512-example CIFAR-10 PGD-4/255 experiment.
+- Reproduced the central claim on the scaled subset: CLIP robust/clean accuracy 0.39/89.06, ATAC robust/clean accuracy 88.09/84.57.
+- Added a second CIFAR-10 PGD-1/255 scored experiment for the next run.
 
 ## Stop Justification
 - Not stopped.

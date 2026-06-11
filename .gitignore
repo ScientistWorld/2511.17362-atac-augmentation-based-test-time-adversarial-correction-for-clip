@@ -204,7 +204,6 @@ logs/*
 !logs/.gitkeep
 tmp/*
 !tmp/.gitkeep
-scoring/scores.json
 method/outputs/
 baseline/outputs/
 .cache/

@@ -45,16 +45,33 @@ def evaluate_file(path: Path):
     }
 
 
+def parse_prediction_specs(specs: list[str]) -> list[tuple[str, Path]]:
+    parsed = []
+    for spec in specs:
+        if "=" in spec:
+            name, path = spec.split("=", 1)
+            parsed.append((name, Path(path)))
+        else:
+            path = Path(spec)
+            parsed.append((path.stem, path))
+    return parsed
+
+
 def main():
     parser = argparse.ArgumentParser(description="Evaluate CLIP/ATAC prediction JSONL artifacts.")
-    parser.add_argument("--predictions", type=Path, default=Path("method/outputs/cifar10_atac_predictions.jsonl"))
+    parser.add_argument(
+        "--predictions",
+        nargs="+",
+        default=["cifar10_pgd4_atac=method/outputs/cifar10_atac_predictions.jsonl"],
+        help="Prediction artifact specs, either PATH or EXPERIMENT_NAME=PATH.",
+    )
     parser.add_argument("--output", type=Path, default=Path("scoring/scores.json"))
     args = parser.parse_args()
 
-    metrics = evaluate_file(args.predictions)
-    scores = {
-        "experiments": {
-            "cifar10_pgd4_atac": {
+    scores = {"experiments": {}}
+    for experiment_name, predictions_path in parse_prediction_specs(args.predictions):
+        metrics = evaluate_file(predictions_path)
+        scores["experiments"][experiment_name] = {
                 "results": {
                     "clip": {
                         "clean_accuracy": metrics["clip"]["clean_accuracy"],
@@ -73,8 +90,6 @@ def main():
                     },
                 }
             }
-        }
-    }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(scores, indent=2) + "\n")
     print(json.dumps(scores, indent=2))

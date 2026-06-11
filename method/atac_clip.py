@@ -164,7 +164,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Run CLIP and ATAC on CIFAR-10 under PGD attack.")
     parser.add_argument("--cifar-root", type=Path, default=Path("data/downloads/cifar-10"))
     parser.add_argument("--clip-checkpoint", type=Path, default=Path("data/downloads/ViT-B-32.pt"))
-    parser.add_argument("--output", type=Path, default=Path("method/outputs/cifar10_atac_predictions.jsonl"))
+    parser.add_argument("--output", type=Path, default=Path("method/outputs/cifar10_pgd4_atac_predictions.jsonl"))
     parser.add_argument("--limit", type=int, default=512)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--epsilon", type=float, default=4 / 255)

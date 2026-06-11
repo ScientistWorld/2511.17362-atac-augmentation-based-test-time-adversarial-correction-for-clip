@@ -1,0 +1,23 @@
+{
+  "experiments": {
+    "cifar10_pgd4_atac": {
+      "results": {
+        "clip": {
+          "clean_accuracy": 89.0625,
+          "robust_accuracy": 0.390625
+        },
+        "atac": {
+          "clean_accuracy": 84.5703125,
+          "robust_accuracy": 88.0859375
+        },
+        "_diagnostics": {
+          "n": 512,
+          "clean_correction_rate": 6.0546875,
+          "adversarial_correction_rate": 98.046875,
+          "clean_mean_tau": 0.7862901736516505,
+          "adversarial_mean_tau": 0.9071835719514638
+        }
+      }
+    }
+  }
+}
