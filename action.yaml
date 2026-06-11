@@ -1,8 +1,6 @@
-# This iteration submits the train/test scoring job.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: submit
+# Train/test scoring completed and passed review.
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh over existing final prediction artifacts; populate scores_train/test.json for split validation."
+notes: "Hash-parity CIFAR split; 12 train metrics, 12 test metrics. Train/test gaps are small: CIFAR-10 ATAC robust +0.11 pp on test, clean +0.81 pp; CIFAR-100 ATAC robust -1.19 pp on test, clean -0.04 pp. No nulls, no paper-agreement or wall-clock metrics, method sets match."
