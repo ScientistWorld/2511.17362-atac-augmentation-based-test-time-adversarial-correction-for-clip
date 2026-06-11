@@ -3,38 +3,38 @@
     "cifar10_pgd4_atac": {
       "results": {
         "clip": {
-          "clean_accuracy": 89.0625,
-          "robust_accuracy": 0.390625
+          "clean_accuracy": 89.2,
+          "robust_accuracy": 0.4
         },
         "atac": {
-          "clean_accuracy": 84.5703125,
-          "robust_accuracy": 88.28125
+          "clean_accuracy": 84.15,
+          "robust_accuracy": 88.35
         },
         "_diagnostics": {
-          "n": 512,
-          "clean_correction_rate": 6.0546875,
-          "adversarial_correction_rate": 97.8515625,
-          "clean_mean_tau": 0.7862901736516505,
-          "adversarial_mean_tau": 0.9055617810226977
+          "n": 2000,
+          "clean_correction_rate": 6.7,
+          "adversarial_correction_rate": 97.9,
+          "clean_mean_tau": 0.7860412339866162,
+          "adversarial_mean_tau": 0.9075483555495739
         }
       }
     },
     "cifar10_pgd1_atac": {
       "results": {
         "clip": {
-          "clean_accuracy": 89.0625,
-          "robust_accuracy": 9.9609375
+          "clean_accuracy": 89.2,
+          "robust_accuracy": 11.25
         },
         "atac": {
-          "clean_accuracy": 84.5703125,
-          "robust_accuracy": 64.2578125
+          "clean_accuracy": 84.15,
+          "robust_accuracy": 67.9
         },
         "_diagnostics": {
-          "n": 512,
-          "clean_correction_rate": 6.0546875,
-          "adversarial_correction_rate": 74.0234375,
-          "clean_mean_tau": 0.7862901736516505,
-          "adversarial_mean_tau": 0.8718106944579631
+          "n": 2000,
+          "clean_correction_rate": 6.7,
+          "adversarial_correction_rate": 74.1,
+          "clean_mean_tau": 0.7860412339866162,
+          "adversarial_mean_tau": 0.871349615573883
         }
       }
     }
