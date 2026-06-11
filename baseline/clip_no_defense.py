@@ -21,5 +21,6 @@ if __name__ == "__main__":
     args = parse_args()
     args.alpha = 7.0
     args.tau_threshold = 0.85
+    args.drift_direction = "recovery"
     args.no_random_start = False
     run(args)

@@ -36,4 +36,4 @@
 ## Deviations from Paper
 
 - The first jobs default to a 512-example CIFAR-10 subset to validate the core claim within quick GPU runs. The attack, model architecture, prompts, and ATAC procedure match the paper's CIFAR-10 setting except for scale.
-- The code now implements the recovery direction as moving from the attacked/original embedding toward the augmented-view embeddings. This matches the method's stated semantic-recovery mechanism and corrects the failed first run where the vector was applied in the opposite direction.
+- The official reproduced run uses the recovery direction from the paper's prose: moving from the attacked/original embedding toward the augmented-view embeddings. The printed Eq. 4 and appendix pseudocode use the opposite sign; that variant was tested first and failed to reproduce the claim. `method/atac_clip.py` keeps `--drift-direction paper-equation` for auditability, while the default `recovery` setting is the one that matches the reported behavior.

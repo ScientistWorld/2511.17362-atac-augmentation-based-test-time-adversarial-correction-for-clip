@@ -52,6 +52,7 @@ def atac_features(
     pixels: torch.Tensor,
     alpha: float = 7.0,
     tau_threshold: float = 0.85,
+    drift_direction: str = "recovery",
 ):
     base = clip_encode_image(model, pixels)
     augmented = [
@@ -62,9 +63,16 @@ def atac_features(
         TF.rotate(pixels, -30, interpolation=InterpolationMode.BILINEAR),
     ]
     aug_features = [clip_encode_image(model, view) for view in augmented]
-    # Recovery drifts point from the attacked/original embedding toward
-    # embeddings of augmented views, which empirically mitigate the attack.
-    drifts = torch.stack([feature - base for feature in aug_features], dim=1)
+    if drift_direction == "recovery":
+        # The prose describes correcting toward augmented-view embeddings. This
+        # is also the direction that reproduces the reported ATAC behavior.
+        drifts = torch.stack([feature - base for feature in aug_features], dim=1)
+    elif drift_direction == "paper-equation":
+        # Eq. 4 and the appendix pseudocode print the opposite sign. Kept for
+        # auditability because that sign does not reproduce the reported claim.
+        drifts = torch.stack([base - feature for feature in aug_features], dim=1)
+    else:
+        raise ValueError(f"Unknown drift direction: {drift_direction}")
     mean_drift = drifts.mean(dim=1)
     tau = F.cosine_similarity(drifts, mean_drift.unsqueeze(1), dim=-1).mean(dim=1)
     corrected = F.normalize(base + alpha * mean_drift, dim=-1)
@@ -119,7 +127,9 @@ def run(args):
 
             with torch.no_grad():
                 clean_clip = clip_encode_image(model, pixels)
-                clean_atac, clean_tau, clean_gate = atac_features(model, pixels, args.alpha, args.tau_threshold)
+                clean_atac, clean_tau, clean_gate = atac_features(
+                    model, pixels, args.alpha, args.tau_threshold, args.drift_direction
+                )
                 clean_clip_pred = logits_from_features(clean_clip, text).argmax(dim=1)
                 clean_atac_pred = logits_from_features(clean_atac, text).argmax(dim=1)
 
@@ -135,7 +145,9 @@ def run(args):
             )
             with torch.no_grad():
                 adv_clip = clip_encode_image(model, adv)
-                adv_atac, adv_tau, adv_gate = atac_features(model, adv, args.alpha, args.tau_threshold)
+                adv_atac, adv_tau, adv_gate = atac_features(
+                    model, adv, args.alpha, args.tau_threshold, args.drift_direction
+                )
                 adv_clip_pred = logits_from_features(adv_clip, text).argmax(dim=1)
                 adv_atac_pred = logits_from_features(adv_atac, text).argmax(dim=1)
 
@@ -172,6 +184,7 @@ def parse_args():
     parser.add_argument("--attack-steps", type=int, default=10)
     parser.add_argument("--alpha", type=float, default=7.0)
     parser.add_argument("--tau-threshold", type=float, default=0.85)
+    parser.add_argument("--drift-direction", choices=("recovery", "paper-equation"), default="recovery")
     parser.add_argument("--no-random-start", action="store_true")
     return parser.parse_args()
 
