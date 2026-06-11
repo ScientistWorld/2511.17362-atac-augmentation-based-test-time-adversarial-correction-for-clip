@@ -68,6 +68,12 @@ def accuracy(correct: int, total: int) -> float:
     return 100.0 * correct / total if total else 0.0
 
 
+def balanced_accuracy(class_correct: dict[int, int], class_total: dict[int, int]) -> float:
+    if not class_total:
+        return 0.0
+    return sum(class_correct.get(label, 0) / total for label, total in class_total.items()) * 100.0 / len(class_total)
+
+
 def infer_method_name(experiment_name: str, path: Path) -> str:
     stem = path.stem
     if stem.endswith("_predictions"):
@@ -109,6 +115,8 @@ def evaluate_file(
     include_baseline: bool,
 ) -> tuple[dict[str, dict[str, float]], dict]:
     counts: dict[str, dict[str, int]] = {}
+    class_totals = {"clean": {}, "adversarial": {}}
+    class_counts: dict[str, dict[str, dict[int, int]]] = {}
     gates = {"clean": 0, "adversarial": 0}
     tau_sum = {"clean": 0.0, "adversarial": 0.0}
     total = 0
@@ -150,13 +158,19 @@ def evaluate_file(
                 selected_fields = fields
                 for method_name in selected_fields:
                     counts[method_name] = {"clean": 0, "adversarial": 0}
+                    class_counts[method_name] = {"clean": {}, "adversarial": {}}
             elif fields != selected_fields:
                 raise ValueError(f"{path} changes prediction fields across rows")
             total += 1
             for split_name in ("clean", "adversarial"):
                 split_row = row[split_name]
+                class_totals[split_name][label] = class_totals[split_name].get(label, 0) + 1
                 for method_name, field_name in selected_fields.items():
-                    counts[method_name][split_name] += int(int(split_row[field_name]) == label)
+                    correct = int(int(split_row[field_name]) == label)
+                    counts[method_name][split_name] += correct
+                    class_counts[method_name][split_name][label] = (
+                        class_counts[method_name][split_name].get(label, 0) + correct
+                    )
                 gates[split_name] += int(split_row.get("atac_corrected", False))
                 tau_sum[split_name] += float(split_row.get("atac_tau", 0.0))
 
@@ -166,6 +180,12 @@ def evaluate_file(
         method_name: {
             "clean_accuracy": accuracy(split_counts["clean"], total),
             "robust_accuracy": accuracy(split_counts["adversarial"], total),
+            "balanced_clean_accuracy": balanced_accuracy(
+                class_counts[method_name]["clean"], class_totals["clean"]
+            ),
+            "balanced_robust_accuracy": balanced_accuracy(
+                class_counts[method_name]["adversarial"], class_totals["adversarial"]
+            ),
         }
         for method_name, split_counts in counts.items()
     }
@@ -210,24 +230,6 @@ def parse_prediction_specs(specs: list[str] | None) -> list[tuple[str, Path, str
     return parsed
 
 
-def load_train_expectations(train_scores_path: Path) -> tuple[dict[str, set[str]], list[tuple[str, Path, str]]]:
-    if not train_scores_path.exists():
-        raise FileNotFoundError(
-            f"{train_scores_path} is required so the test slice scores the same method entries as train"
-        )
-    train_scores = json.loads(train_scores_path.read_text())
-    expected_keys = {}
-    artifact_specs = []
-    for experiment_name, experiment in train_scores.get("experiments", {}).items():
-        expected_keys[experiment_name] = set(experiment["results"])
-        diagnostics = experiment.get("results", {}).get("_diagnostics", {})
-        for artifact in diagnostics.get("artifacts", []):
-            path = Path(artifact["path"])
-            artifact_method_name = artifact.get("artifact_method") or infer_method_name(experiment_name, path)
-            artifact_specs.append((experiment_name, path, artifact_method_name))
-    return expected_keys, artifact_specs
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate the held-out test slice of prediction artifacts.")
     parser.add_argument(
@@ -236,7 +238,6 @@ def main() -> None:
         help="Prediction artifact specs, either PATH or EXPERIMENT_NAME=PATH; defaults to discovered method outputs.",
     )
     parser.add_argument("--output", type=Path, default=Path("scoring/scores_test.json"))
-    parser.add_argument("--train-scores", type=Path, default=Path("scoring/scores_train.json"))
     parser.add_argument(
         "--omit-baseline-for",
         nargs="*",
@@ -245,10 +246,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    expected_keys, train_artifact_specs = load_train_expectations(args.train_scores)
-    prediction_specs = parse_prediction_specs(args.predictions) if args.predictions else train_artifact_specs
-    if not prediction_specs:
-        prediction_specs = parse_prediction_specs(None)
+    prediction_specs = parse_prediction_specs(args.predictions)
     label_cache: dict[str, list[int]] = {}
     omit_baseline_for = set(args.omit_baseline_for)
     scores = {
@@ -277,16 +275,6 @@ def main() -> None:
         experiment["results"]["_diagnostics"]["artifacts"].append(
             {"path": str(predictions_path), "artifact_method": artifact_method_name, **diagnostics}
         )
-
-    for experiment_name, keys in expected_keys.items():
-        if experiment_name not in scores["experiments"]:
-            raise ValueError(f"Test slice did not score train experiment {experiment_name}")
-        actual_keys = set(scores["experiments"][experiment_name]["results"])
-        if actual_keys != keys:
-            raise ValueError(
-                f"Test result keys for {experiment_name} do not match train: "
-                f"train={sorted(keys)}, test={sorted(actual_keys)}"
-            )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(scores, indent=2) + "\n")

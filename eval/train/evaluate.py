@@ -68,6 +68,12 @@ def accuracy(correct: int, total: int) -> float:
     return 100.0 * correct / total if total else 0.0
 
 
+def balanced_accuracy(class_correct: dict[int, int], class_total: dict[int, int]) -> float:
+    if not class_total:
+        return 0.0
+    return sum(class_correct.get(label, 0) / total for label, total in class_total.items()) * 100.0 / len(class_total)
+
+
 def infer_method_name(experiment_name: str, path: Path) -> str:
     stem = path.stem
     if stem.endswith("_predictions"):
@@ -109,6 +115,8 @@ def evaluate_file(
     include_baseline: bool,
 ) -> tuple[dict[str, dict[str, float]], dict]:
     counts: dict[str, dict[str, int]] = {}
+    class_totals = {"clean": {}, "adversarial": {}}
+    class_counts: dict[str, dict[str, dict[int, int]]] = {}
     gates = {"clean": 0, "adversarial": 0}
     tau_sum = {"clean": 0.0, "adversarial": 0.0}
     total = 0
@@ -150,13 +158,19 @@ def evaluate_file(
                 selected_fields = fields
                 for method_name in selected_fields:
                     counts[method_name] = {"clean": 0, "adversarial": 0}
+                    class_counts[method_name] = {"clean": {}, "adversarial": {}}
             elif fields != selected_fields:
                 raise ValueError(f"{path} changes prediction fields across rows")
             total += 1
             for split_name in ("clean", "adversarial"):
                 split_row = row[split_name]
+                class_totals[split_name][label] = class_totals[split_name].get(label, 0) + 1
                 for method_name, field_name in selected_fields.items():
-                    counts[method_name][split_name] += int(int(split_row[field_name]) == label)
+                    correct = int(int(split_row[field_name]) == label)
+                    counts[method_name][split_name] += correct
+                    class_counts[method_name][split_name][label] = (
+                        class_counts[method_name][split_name].get(label, 0) + correct
+                    )
                 gates[split_name] += int(split_row.get("atac_corrected", False))
                 tau_sum[split_name] += float(split_row.get("atac_tau", 0.0))
 
@@ -166,6 +180,12 @@ def evaluate_file(
         method_name: {
             "clean_accuracy": accuracy(split_counts["clean"], total),
             "robust_accuracy": accuracy(split_counts["adversarial"], total),
+            "balanced_clean_accuracy": balanced_accuracy(
+                class_counts[method_name]["clean"], class_totals["clean"]
+            ),
+            "balanced_robust_accuracy": balanced_accuracy(
+                class_counts[method_name]["adversarial"], class_totals["adversarial"]
+            ),
         }
         for method_name, split_counts in counts.items()
     }
