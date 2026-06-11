@@ -41,4 +41,4 @@
 - Removed PGD-1/255 from official scoring after validation showed its baseline did not match the paper-reported scale; it remains an exploratory diagnostic run, not a claimed milestone.
 
 ## Stop Justification
-- Not stopped.
+- Completed at milestone `core_claim_plus`.
