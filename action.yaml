@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hash-parity CIFAR split; 12 train metrics, 12 test metrics. Train/test gaps are small: CIFAR-10 ATAC robust +0.11 pp on test, clean +0.81 pp; CIFAR-100 ATAC robust -1.19 pp on test, clean -0.04 pp. No nulls, no paper-agreement or wall-clock metrics, method sets match."
+notes: "Hardened download.sh public fetches with fail-fast curl, temp files, and checksum-before-publish; packaging validation passes."
