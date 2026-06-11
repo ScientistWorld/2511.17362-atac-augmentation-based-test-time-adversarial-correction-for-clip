@@ -2,11 +2,11 @@
   "slice": "train",
   "split": {
     "style": "sha256_index_parity",
-    "seed": "atac-eval-split-v1",
+    "seed": "clip-robust-eval-split-v1",
     "parity": 0
   },
   "experiments": {
-    "cifar100_pgd4_atac": {
+    "cifar100_pgd4": {
       "slice": "train",
       "results": {
         "_diagnostics": {
@@ -16,28 +16,28 @@
               "path": "method/outputs/cifar100_pgd4_atac_predictions.jsonl",
               "artifact_method": "atac",
               "slice": "train",
-              "split_seed": "atac-eval-split-v1",
-              "n": 4938,
-              "skipped_by_slice": 5062,
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 5099,
+              "skipped_by_slice": 4901,
               "methods": [
                 "atac"
               ],
-              "clean_correction_rate": 9.01174564601053,
-              "adversarial_correction_rate": 98.70392871607939,
-              "clean_mean_tau": 0.7917095305177063,
-              "adversarial_mean_tau": 0.9111401957386946
+              "clean_correction_rate": 9.119435183369289,
+              "adversarial_correction_rate": 98.80368699745048,
+              "clean_mean_tau": 0.7915607880531373,
+              "adversarial_mean_tau": 0.9113447555702653
             }
           ]
         },
         "atac": {
-          "clean_accuracy": 57.108140947752126,
-          "robust_accuracy": 72.13446739570676,
-          "balanced_clean_accuracy": 57.33265170415365,
-          "balanced_robust_accuracy": 72.16435502347574
+          "clean_accuracy": 57.344577368111395,
+          "robust_accuracy": 71.44538144734261,
+          "balanced_clean_accuracy": 57.358330532601464,
+          "balanced_robust_accuracy": 71.32259364153161
         }
       }
     },
-    "cifar10_pgd4_atac": {
+    "cifar10_pgd4": {
       "slice": "train",
       "results": {
         "_diagnostics": {
@@ -47,31 +47,31 @@
               "path": "method/outputs/cifar10_pgd4_atac_predictions.jsonl",
               "artifact_method": "atac",
               "slice": "train",
-              "split_seed": "atac-eval-split-v1",
-              "n": 4972,
-              "skipped_by_slice": 5028,
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 4992,
+              "skipped_by_slice": 5008,
               "methods": [
                 "atac",
                 "clip"
               ],
-              "clean_correction_rate": 7.381335478680612,
-              "adversarial_correction_rate": 98.37087691069992,
-              "clean_mean_tau": 0.788087513246847,
-              "adversarial_mean_tau": 0.9077395100509171
+              "clean_correction_rate": 6.991185897435898,
+              "adversarial_correction_rate": 98.27724358974359,
+              "clean_mean_tau": 0.7875214079991938,
+              "adversarial_mean_tau": 0.9076084555604328
             }
           ]
         },
         "clip": {
-          "clean_accuracy": 87.00724054706356,
-          "robust_accuracy": 0.3419147224456959,
-          "balanced_clean_accuracy": 87.09315843378144,
-          "balanced_robust_accuracy": 0.34855299721679034
+          "clean_accuracy": 87.78044871794872,
+          "robust_accuracy": 0.3605769230769231,
+          "balanced_clean_accuracy": 87.76838306212508,
+          "balanced_robust_accuracy": 0.36473964386648416
         },
         "atac": {
-          "clean_accuracy": 81.27514078841513,
-          "robust_accuracy": 87.91230893000804,
-          "balanced_clean_accuracy": 81.37271693448244,
-          "balanced_robust_accuracy": 88.04914827611056
+          "clean_accuracy": 82.35176282051282,
+          "robust_accuracy": 87.4599358974359,
+          "balanced_clean_accuracy": 82.29923665196168,
+          "balanced_robust_accuracy": 87.55746274134654
         }
       }
     }

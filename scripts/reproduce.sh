@@ -17,5 +17,5 @@ bash scripts/method.sh \
   --output method/outputs/cifar100_pgd4_atac_predictions.jsonl
 
 bash scripts/evaluate.sh \
-  cifar10_pgd4_atac=method/outputs/cifar10_pgd4_atac_predictions.jsonl \
-  cifar100_pgd4_atac=method/outputs/cifar100_pgd4_atac_predictions.jsonl
+  cifar10_pgd4=method/outputs/cifar10_pgd4_atac_predictions.jsonl \
+  cifar100_pgd4=method/outputs/cifar100_pgd4_atac_predictions.jsonl

@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "cifar10_pgd4_atac": {
+    "cifar10_pgd4": {
       "description": "CIFAR-10 zero-shot CLIP classification under 10-step L-infinity PGD attack at epsilon 4/255, with clean accuracy as the retained-utility constraint (paper Table 2).",
       "weight": 0.5,
       "primary_metric": "robust_accuracy",
@@ -31,7 +31,7 @@
         "atac": {"type": "proposed", "robust_accuracy": 91.80, "clean_accuracy": 79.39}
       }
     },
-    "cifar100_pgd4_atac": {
+    "cifar100_pgd4": {
       "description": "CIFAR-100 zero-shot CLIP classification under 10-step L-infinity PGD attack at epsilon 4/255, with clean accuracy as the retained-utility constraint (paper Table 2).",
       "weight": 0.5,
       "primary_metric": "robust_accuracy",

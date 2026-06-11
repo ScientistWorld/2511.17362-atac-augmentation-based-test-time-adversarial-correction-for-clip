@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "cifar100_pgd4_atac": {
+    "cifar100_pgd4": {
       "results": {
         "atac": {
           "clean_accuracy": 57.09,
@@ -23,7 +23,7 @@
         }
       }
     },
-    "cifar10_pgd4_atac": {
+    "cifar10_pgd4": {
       "results": {
         "clip": {
           "clean_accuracy": 87.38,

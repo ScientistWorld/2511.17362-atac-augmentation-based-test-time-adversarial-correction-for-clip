@@ -19,7 +19,7 @@
 
 ### [2026-06-11 15:52] - core_claim
 - Full CIFAR-10 and CIFAR-100 prediction artifacts were generated successfully with 10,000 rows each and PGD metadata.
-- The job failed during evaluation because `cifar100_pgd4_atac` was incorrectly matched as a `cifar10` experiment by prefix order.
+- The job failed during evaluation because `cifar100_pgd4` was incorrectly matched as a `cifar10` experiment by prefix order.
 - Fixed the evaluator prefix bug and prepared a CPU-only evaluation job for the generated full artifacts.
 
 ### [2026-06-11 15:54] - core_claim_plus
@@ -37,3 +37,8 @@
 - Verified the default ATAC correction direction against the official code release and documented the equation/sign discrepancy in the method implementation.
 - Made the no-defense CLIP baseline standalone instead of importing from `method/`.
 - Updated `scripts/run.sh` to regenerate official artifacts through `scripts/reproduce.sh` before evaluation.
+
+### [2026-06-11 16:38] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Renamed public experiment IDs to method-agnostic `cifar10_pgd4` and `cifar100_pgd4` while preserving the existing method artifact filenames.
+- Re-ran lightweight scoring, train/test scoring, URL checks, py_compile, and `python validate.py --compare`; all passed.

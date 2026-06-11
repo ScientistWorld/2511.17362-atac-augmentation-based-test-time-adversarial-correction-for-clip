@@ -178,7 +178,9 @@ def run(args):
                         "method_pred": int(clean_atac_pred[row].item()),
                         "clip_pred": int(clean_clip_pred[row].item()),
                         "atac_pred": int(clean_atac_pred[row].item()),
+                        "method_tau": float(clean_tau[row].item()),
                         "atac_tau": float(clean_tau[row].item()),
+                        "method_corrected": bool(clean_gate[row].item()),
                         "atac_corrected": bool(clean_gate[row].item()),
                     },
                     "adversarial": {
@@ -186,7 +188,9 @@ def run(args):
                         "method_pred": int(adv_atac_pred[row].item()),
                         "clip_pred": int(adv_clip_pred[row].item()),
                         "atac_pred": int(adv_atac_pred[row].item()),
+                        "method_tau": float(adv_tau[row].item()),
                         "atac_tau": float(adv_tau[row].item()),
+                        "method_corrected": bool(adv_gate[row].item()),
                         "atac_corrected": bool(adv_gate[row].item()),
                     },
                 }

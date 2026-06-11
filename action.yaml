@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "ATAC reproduced on full CIFAR-10 and CIFAR-100 PGD-4 settings; packaging cleanup committed and python validate.py --compare passes."
+notes: "Final verification passed: neutral gym experiment IDs, reusable artifact evaluation, verified downloads, and python validate.py --compare passes."

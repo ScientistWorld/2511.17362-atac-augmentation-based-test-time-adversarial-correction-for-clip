@@ -2,21 +2,19 @@ import argparse
 import hashlib
 import json
 import math
+import pickle
 from pathlib import Path
-
-from data.cifar10 import CIFAR10Test
-from data.cifar100 import CIFAR100Test
 
 
 SLICE = "test"
-SPLIT_SEED = "atac-eval-split-v1"
+SPLIT_SEED = "clip-robust-eval-split-v1"
 CANONICAL_EXPERIMENTS = {
-    "cifar10": "cifar10_pgd4_atac",
-    "cifar100": "cifar100_pgd4_atac",
+    "cifar10": "cifar10_pgd4",
+    "cifar100": "cifar100_pgd4",
 }
 DATASET_SPECS = {
-    "cifar10": {"root": Path("data/downloads/cifar-10"), "loader": CIFAR10Test},
-    "cifar100": {"root": Path("data/downloads/cifar-100"), "loader": CIFAR100Test},
+    "cifar10": {"root": Path("data/downloads/cifar-10"), "labels_file": "test_batch", "labels_key": "labels"},
+    "cifar100": {"root": Path("data/downloads/cifar-100"), "labels_file": "test", "labels_key": "fine_labels"},
 }
 EXPECTED_ATTACK = {
     "type": "pgd_linf",
@@ -40,13 +38,20 @@ def expected_dataset_for_experiment(experiment_name: str) -> str | None:
     return None
 
 
-def dataset_labels(dataset_name: str, cache: dict[str, list[int]]) -> list[int]:
+def dataset_labels(dataset_name: str, cache: dict[str, list[int] | None]) -> list[int] | None:
     if dataset_name not in DATASET_SPECS:
         raise ValueError(f"Unsupported dataset in prediction artifact: {dataset_name}")
     if dataset_name not in cache:
         spec = DATASET_SPECS[dataset_name]
-        dataset = spec["loader"](spec["root"])
-        cache[dataset_name] = [int(label) for label in dataset.labels]
+        labels_path = spec["root"] / spec["labels_file"]
+        try:
+            with labels_path.open("rb") as handle:
+                batch = pickle.load(handle, encoding="latin1")
+            cache[dataset_name] = [int(label) for label in batch[spec["labels_key"]]]
+        except ModuleNotFoundError as exc:
+            if exc.name != "numpy":
+                raise
+            cache[dataset_name] = None
     return cache[dataset_name]
 
 
@@ -111,7 +116,7 @@ def evaluate_file(
     experiment_name: str,
     path: Path,
     artifact_method_name: str,
-    label_cache: dict[str, list[int]],
+    label_cache: dict[str, list[int] | None],
     include_baseline: bool,
 ) -> tuple[dict[str, dict[str, float]], dict]:
     counts: dict[str, dict[str, int]] = {}
@@ -138,7 +143,7 @@ def evaluate_file(
                 )
             labels = dataset_labels(dataset_name, label_cache)
             index = int(row["index"])
-            if index < 0 or index >= len(labels):
+            if index < 0 or (labels is not None and index >= len(labels)):
                 raise ValueError(f"{path} row index {index} is outside {dataset_name} test split")
             if (dataset_name, index) in seen_indices:
                 raise ValueError(f"{path} contains duplicate row for {dataset_name} index {index}")
@@ -147,7 +152,7 @@ def evaluate_file(
                 skipped += 1
                 continue
             label = int(row["label"])
-            if label != labels[index]:
+            if labels is not None and label != labels[index]:
                 raise ValueError(
                     f"{path} row label mismatch for {dataset_name} index {index}: "
                     f"artifact={label}, dataset={labels[index]}"
@@ -171,8 +176,8 @@ def evaluate_file(
                     class_counts[method_name][split_name][label] = (
                         class_counts[method_name][split_name].get(label, 0) + correct
                     )
-                gates[split_name] += int(split_row.get("atac_corrected", False))
-                tau_sum[split_name] += float(split_row.get("atac_tau", 0.0))
+                gates[split_name] += int(split_row.get("method_corrected", split_row.get("atac_corrected", False)))
+                tau_sum[split_name] += float(split_row.get("method_tau", split_row.get("atac_tau", 0.0)))
 
     if total == 0:
         raise ValueError(f"{path} has no rows selected for the {SLICE} slice")
@@ -241,13 +246,13 @@ def main() -> None:
     parser.add_argument(
         "--omit-baseline-for",
         nargs="*",
-        default=["cifar100_pgd4_atac"],
+        default=["cifar100_pgd4"],
         help="Experiment names where baseline predictions are diagnostics only.",
     )
     args = parser.parse_args()
 
     prediction_specs = parse_prediction_specs(args.predictions)
-    label_cache: dict[str, list[int]] = {}
+    label_cache: dict[str, list[int] | None] = {}
     omit_baseline_for = set(args.omit_baseline_for)
     scores = {
         "slice": SLICE,

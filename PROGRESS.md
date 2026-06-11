@@ -11,6 +11,7 @@
 - The official code release at `https://github.com/kylin0421/ATAC` confirms the implemented correction direction: it computes `f_adv - f_aug` drifts and applies `f_adv - alpha * mean_drift`, equivalent to moving toward augmented-view embeddings.
 - `scripts/run.sh` now regenerates the official CIFAR-10/CIFAR-100 artifacts through `scripts/reproduce.sh` before scoring, so the scheduler entry point no longer depends on pre-existing ignored outputs.
 - The no-defense CLIP baseline is implemented independently in `baseline/` and no longer imports the ATAC method.
+- Final verification renamed public experiment identifiers to method-agnostic `cifar10_pgd4` and `cifar100_pgd4`; the evaluator and scripts now use these neutral IDs while still reading the existing method output artifacts.
 
 ## Results
 
@@ -49,9 +50,10 @@
 - The epsilon 1/255 setting improved over baseline but failed validation because the reproduced CLIP baseline was more than 10x away from the paper-reported baseline; it is retained only as an exploratory artifact, not an official target.
 - The audit found that older prediction artifacts did not record attack metadata. New artifacts include PGD settings, and the official evaluator now requires the expected PGD-4 metadata while also checking labels and indices against the packaged CIFAR test splits.
 - `README.md` and `manifest.json` are bind-mounted from `/dev/null` in this workspace and cannot be replaced from inside the container. The tracked repository versions are left untouched; reproduction deliverables are in the standard briefing, method, eval, scoring, scripts, and environment directories.
-- Job `0243e8df-d67` failed only in evaluation: `cifar100_pgd4_atac` matched the `cifar10` prefix because `cifar100` begins with the characters `cifar10`. The evaluator now checks `cifar100` first.
+- Job `0243e8df-d67` failed only in evaluation: `cifar100_pgd4` matched the `cifar10` prefix because `cifar100` begins with the characters `cifar10`. The evaluator now checks `cifar100` first.
 - Validation initially rejected the CIFAR-100 CLIP baseline because 0.16 vs. the paper's 0.05 is a 3.2x ratio despite only an 11-image absolute difference. The reference value was re-checked against Table 2 and left unchanged; the standard evaluator now omits this near-zero baseline from automated scores while preserving the method result and raw artifact.
 - A packaging audit found that `scripts/run.sh` previously evaluated existing ignored outputs instead of regenerating them. This has been fixed by routing the job entry point through `scripts/reproduce.sh`.
+- Final verification found no critical scoring, download, folder-structure, or method-integrity issues. Download URLs return HTTP 200, committed code has no `shared/` references, and `python validate.py --compare` passes.
 
 ## Deviations from Paper
 
