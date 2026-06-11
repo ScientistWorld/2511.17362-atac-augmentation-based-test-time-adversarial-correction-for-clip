@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "GPU smoke reproduction: run CLIP ViT-B/32 PGD-10 CIFAR-10 subset and evaluate ATAC predictions."
+milestone: method_runs
+notes: "Rerun CIFAR-10 PGD-10 ATAC smoke test after fixing recovery direction toward augmented embeddings."
