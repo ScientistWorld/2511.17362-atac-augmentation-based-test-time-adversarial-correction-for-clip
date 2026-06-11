@@ -34,5 +34,10 @@
 - ATAC improved robust accuracy over CLIP at epsilon 1/255 from 9.96% to 64.26% while preserving clean accuracy at 84.57%.
 - PGD-4/255 remained stable at ATAC robust/clean accuracy 88.28/84.57.
 
+### [2026-06-11 16:45] - core_claim_plus
+- Scaled the two packaged CIFAR-10 experiments to 2,000 test images.
+- PGD-4/255: CLIP robust/clean 0.40/89.20; ATAC robust/clean 88.35/84.15.
+- PGD-1/255: CLIP robust/clean 11.25/89.20; ATAC robust/clean 67.90/84.15.
+
 ## Stop Justification
 - Not stopped.

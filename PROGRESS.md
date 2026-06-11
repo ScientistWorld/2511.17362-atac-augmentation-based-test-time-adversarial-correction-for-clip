@@ -17,13 +17,16 @@
 - Adjusted epsilon 1/255 run with step size 0.25/255:
   - epsilon 4/255: CLIP clean/robust 89.06/0.39; ATAC clean/robust 84.57/88.28.
   - epsilon 1/255: CLIP clean/robust 89.06/9.96; ATAC clean/robust 84.57/64.26.
+- Final 2,000-sample run:
+  - epsilon 4/255: CLIP clean/robust 89.20/0.40; ATAC clean/robust 84.15/88.35.
+  - epsilon 1/255: CLIP clean/robust 89.20/11.25; ATAC clean/robust 84.15/67.90.
 - Paper Table 2 reports CIFAR-10 CLIP robust/clean accuracy 0.43/85.12 and ATAC robust/clean accuracy 91.80/79.39.
 - Paper Table 6 reports CIFAR-10 epsilon 1/255 CLIP robust/clean accuracy 0.74/85.12 and ATAC robust/clean accuracy 81.03/81.03.
 - The corrected result supports the core claim on a scaled CIFAR-10 subset.
 
 ## Remaining
 
-- Run the two packaged settings on 2,000 samples for more stable benchmark numbers.
+- Higher milestones would require adding more datasets from the paper or implementing adaptive/alternative attacks. The current environment is packaged and validated for the core claim plus one additional attack budget.
 
 ## Issues
 
