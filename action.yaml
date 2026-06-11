@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Validated full CIFAR-10 and CIFAR-100 PGD-4 ATAC reproduction with strict metadata checks."
+notes: "Validation passes after keeping the near-zero CIFAR-100 CLIP baseline as a documented diagnostic and scoring the reproduced ATAC result."

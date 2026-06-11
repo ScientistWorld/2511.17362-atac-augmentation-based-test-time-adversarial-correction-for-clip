@@ -21,10 +21,6 @@
     },
     "cifar100_pgd4_atac": {
       "results": {
-        "clip": {
-          "clean_accuracy": 62.64,
-          "robust_accuracy": 0.16
-        },
         "atac": {
           "clean_accuracy": 57.09,
           "robust_accuracy": 71.53

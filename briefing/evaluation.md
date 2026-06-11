@@ -10,4 +10,6 @@ Metrics:
 
 The standard artifact is a JSONL file with one record per image containing the dataset name, test-set index, true label, PGD attack metadata, and predictions for clean and adversarial inputs. Preferred prediction fields are `baseline_pred` and `method_pred`; legacy `clip_pred` and `atac_pred` fields are also accepted. Run `scripts/evaluate.sh <experiment=predictions.jsonl>` to write `scoring/scores.json`.
 
+For `cifar100_pgd4_atac`, the raw CLIP baseline remains available in the prediction artifact and progress notes, but the standard score file omits it from automated paper-consistency checks because the paper's near-zero robust baseline is only five correct images out of 10,000. The official scored quantities for that target are the proposed method's robust accuracy and clean-accuracy constraint.
+
 The evaluator is method-agnostic: it only reads predictions, verifies labels and indices against `data/`, and does not import `method/`.

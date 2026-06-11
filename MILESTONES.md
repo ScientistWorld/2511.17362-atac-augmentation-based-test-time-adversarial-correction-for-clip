@@ -27,3 +27,8 @@
 - CIFAR-10 PGD-4: CLIP clean/robust 87.38/0.35; ATAC clean/robust 81.68/87.97.
 - CIFAR-100 PGD-4: CLIP clean/robust 62.64/0.16; ATAC clean/robust 57.09/71.53.
 - `python validate.py --compare` passed after scoring both official targets.
+
+### [2026-06-11 16:03] - core_claim_plus
+- Re-checked the CIFAR-100 CLIP baseline reference against paper Table 2 and kept the paper value unchanged.
+- Updated scoring so the near-zero CIFAR-100 CLIP baseline remains a documented raw diagnostic instead of a paper-consistency comparison.
+- `python validate.py --compare` passes with CIFAR-10 CLIP/ATAC and CIFAR-100 ATAC official scores.

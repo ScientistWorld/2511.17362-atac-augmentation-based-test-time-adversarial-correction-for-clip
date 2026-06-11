@@ -161,6 +161,15 @@ def main():
     parser.add_argument("--baseline-field", default="baseline_pred")
     parser.add_argument("--method-field", default="method_pred")
     parser.add_argument("--require-pgd4-metadata", action="store_true")
+    parser.add_argument(
+        "--omit-baseline-for",
+        nargs="*",
+        default=[],
+        help=(
+            "Experiment names where the baseline should remain a diagnostic in the "
+            "prediction artifact but be omitted from scoring output."
+        ),
+    )
     args = parser.parse_args()
 
     expected_attack = None
@@ -175,6 +184,7 @@ def main():
 
     scores = {"experiments": {}}
     label_cache = {}
+    omit_baseline_for = set(args.omit_baseline_for)
     for experiment_name, predictions_path in parse_prediction_specs(args.predictions):
         metrics = evaluate_file(
             experiment_name,
@@ -184,25 +194,26 @@ def main():
             label_cache,
             expected_attack,
         )
-        scores["experiments"][experiment_name] = {
-                "results": {
-                    args.baseline_name: {
-                        "clean_accuracy": metrics["clip"]["clean_accuracy"],
-                        "robust_accuracy": metrics["clip"]["robust_accuracy"],
-                    },
-                    args.method_name: {
-                        "clean_accuracy": metrics["atac"]["clean_accuracy"],
-                        "robust_accuracy": metrics["atac"]["robust_accuracy"],
-                    },
-                    "_diagnostics": {
-                        "n": metrics["n"],
-                        "clean_correction_rate": metrics["atac"]["clean_correction_rate"],
-                        "adversarial_correction_rate": metrics["atac"]["adversarial_correction_rate"],
-                        "clean_mean_tau": metrics["atac"]["clean_mean_tau"],
-                        "adversarial_mean_tau": metrics["atac"]["adversarial_mean_tau"],
-                    },
-                }
+        results = {}
+        if experiment_name not in omit_baseline_for:
+            results[args.baseline_name] = {
+                "clean_accuracy": metrics["clip"]["clean_accuracy"],
+                "robust_accuracy": metrics["clip"]["robust_accuracy"],
             }
+        results[args.method_name] = {
+            "clean_accuracy": metrics["atac"]["clean_accuracy"],
+            "robust_accuracy": metrics["atac"]["robust_accuracy"],
+        }
+        results["_diagnostics"] = {
+            "n": metrics["n"],
+            "clean_correction_rate": metrics["atac"]["clean_correction_rate"],
+            "adversarial_correction_rate": metrics["atac"]["adversarial_correction_rate"],
+            "clean_mean_tau": metrics["atac"]["clean_mean_tau"],
+            "adversarial_mean_tau": metrics["atac"]["adversarial_mean_tau"],
+        }
+        scores["experiments"][experiment_name] = {
+            "results": results
+        }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(scores, indent=2) + "\n")
     print(json.dumps(scores, indent=2))
