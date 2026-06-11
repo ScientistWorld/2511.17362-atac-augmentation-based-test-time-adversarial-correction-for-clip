@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -18,6 +18,11 @@
 ### [2026-06-11 14:55] - none
 - Read the paper and identified ATAC's core computation: augmentation-induced CLIP embedding drifts, cosine consistency gate, and feature correction.
 - Implemented the method and evaluation scaffold, but no compute job has completed yet.
+
+### [2026-06-11 15:20] - method_runs
+- GPU smoke job completed successfully on 512 CIFAR-10 test images.
+- The attack/evaluation pipeline ran end-to-end and produced `scoring/scores.json`.
+- Results did not support the core claim yet: CLIP robust accuracy was 0.20%, while ATAC robust accuracy was 0.00%, indicating a correction-direction bug.
 
 ## Stop Justification
 - Not stopped.

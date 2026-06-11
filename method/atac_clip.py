@@ -62,7 +62,9 @@ def atac_features(
         TF.rotate(pixels, -30, interpolation=InterpolationMode.BILINEAR),
     ]
     aug_features = [clip_encode_image(model, view) for view in augmented]
-    drifts = torch.stack([base - feature for feature in aug_features], dim=1)
+    # Recovery drifts point from the attacked/original embedding toward
+    # embeddings of augmented views, which empirically mitigate the attack.
+    drifts = torch.stack([feature - base for feature in aug_features], dim=1)
     mean_drift = drifts.mean(dim=1)
     tau = F.cosine_similarity(drifts, mean_drift.unsqueeze(1), dim=-1).mean(dim=1)
     corrected = F.normalize(base + alpha * mean_drift, dim=-1)
