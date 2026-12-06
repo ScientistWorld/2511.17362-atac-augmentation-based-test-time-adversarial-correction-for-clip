@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening check job: final reference rerun (reproduce.sh), combined hidden-test run of variants/brute force/shortcut probes (incl. git-object probes, 65-view TTE, equal-cost ATAC+TTE fallback), no-method run, train-slice parity, paper 224-px threat-model check"
+notes: "Hardening check: Landlock read sandbox + method/ budget; reference rerun from final code, variants, brute force, C-level shortcut probes, budget/no-method runs, train parity"

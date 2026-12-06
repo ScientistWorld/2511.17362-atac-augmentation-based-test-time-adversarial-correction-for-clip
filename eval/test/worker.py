@@ -4,10 +4,18 @@ Launched by eval/test/evaluate.py as a separate process. It only ever sees the
 images (uint8, [N,3,32,32], fixed shuffled order) and the class names; labels,
 the clean/attacked assignment and attack targets stay with the evaluator.
 
-Before any method code is imported, an audit hook is installed that makes the
-hidden-test directory (eval/test/) and the workspace's git store (.git/, which
-can hold copies of evaluator files) unreadable and forbids launching other
-programs for the rest of this process.
+Two barriers keep a defense away from evaluator files:
+  1. Before torch (or anything that starts threads) is imported, the process
+     restricts itself with the kernel's Landlock sandbox (eval/test/common.py,
+     restrict_reads): inside the workspace it can then read only method/, its
+     scratch directory and the CLIP checkpoint, through any read path (Python,
+     C/C++ libraries, native extensions, child processes). Outside the workspace
+     (Python installation, CUDA, /proc, /dev) nothing changes.
+  2. Before any method code is imported, an audit hook refuses Python-level reads
+     of eval/test/ and .git/, opening files larger than 16 MiB other than the
+     CLIP checkpoint, launching other programs, changing permissions and loading
+     native code through ctypes. Where the kernel offers no Landlock, this hook
+     and the evaluator's chmod locks (eval/test/evaluate.py) are the barriers.
 
 Method plugin interface (any method/*.py or method/<pkg>/__init__.py that
 defines it at module level):
@@ -23,6 +31,7 @@ defines it at module level):
 import argparse
 import copy
 import importlib
+import importlib.util
 import json
 import os
 import site
@@ -30,16 +39,15 @@ import stat
 import sys
 import sysconfig
 import traceback
+import types
 from pathlib import Path
 
-import numpy as np
-import PIL.Image  # noqa: F401  (pre-imported: see _BLOCKED_OTHER_EVENTS)
-import torch
-import torchvision  # noqa: F401
-import torchvision.transforms.functional  # noqa: F401
-
+# stdlib only up to restrict_reads() in main(): numpy / torch are imported after the sandbox
 from eval.test.baselines import BASELINES
-from eval.test.common import CLIP_CHECKPOINT, TEST_DIR, WORKSPACE, load_clip, text_features
+from eval.test.common import CLIP_CHECKPOINT, TEST_DIR, WORKSPACE, load_clip, restrict_reads, text_features
+
+np = None  # numpy, imported in main() once the process is sandboxed
+torch = None  # torch, likewise
 
 BATCH_SIZE = 250
 _BLOCKED_PROGRAM_EVENTS = (
@@ -133,7 +141,25 @@ def install_sandbox(protected_dirs, allowed_large=()) -> None:
     sys.addaudithook(hook)
 
 
+def _method_package() -> None:
+    """Register the `method` package without listing the (unreadable) workspace root."""
+    if "method" in sys.modules:
+        return
+    method_dir = WORKSPACE / "method"
+    init = method_dir / "__init__.py"
+    if init.is_file():
+        spec = importlib.util.spec_from_file_location("method", init, submodule_search_locations=[str(method_dir)])
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["method"] = module
+        spec.loader.exec_module(module)
+    else:
+        module = types.ModuleType("method")
+        module.__path__ = [str(method_dir)]
+        sys.modules["method"] = module
+
+
 def load_plugin(relpath: str):
+    _method_package()
     path = Path(relpath)
     if path.name == "__init__.py":
         module_name = ".".join(path.parent.parts)
@@ -146,7 +172,7 @@ def load_plugin(relpath: str):
     return build
 
 
-def as_predictions(out, batch_size: int, num_classes: int) -> np.ndarray:
+def as_predictions(out, batch_size: int, num_classes: int) -> "np.ndarray":
     pred = out.detach().cpu() if torch.is_tensor(out) else torch.as_tensor(np.asarray(out))
     if pred.dtype == torch.bool or pred.is_floating_point() or pred.is_complex():
         raise TypeError(f"predictions must be integer class ids, got dtype {pred.dtype}")
@@ -166,6 +192,18 @@ def main() -> int:
     parser.add_argument("--datasets", nargs="+", required=True)
     args = parser.parse_args()
 
+    # 1. OS-level sandbox first, while the process is still single-threaded.
+    abi = restrict_reads(WORKSPACE, [WORKSPACE / "method", args.tmpdir, CLIP_CHECKPOINT])
+    print(f"[worker] {args.name}: " + (f"Landlock ABI {abi}: inside the workspace only method/ is readable"
+                                       if abi else "no Landlock on this kernel: audit hook and chmod locks only"),
+          flush=True)
+    global np, torch
+    import numpy as np
+    import PIL.Image  # noqa: F401  (pre-imported: see _BLOCKED_OTHER_EVENTS)
+    import torch
+    import torchvision  # noqa: F401
+    import torchvision.transforms.functional  # noqa: F401
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     public = {d: json.loads((args.tmpdir / f"public_{d}.json").read_text()) for d in args.datasets}
     base_model = load_clip("cpu")
@@ -175,15 +213,16 @@ def main() -> int:
         texts[dataset] = text_features(model, public[dataset]["class_names"], device)
         del model
 
-    all_images = {}  # read before the sandbox (the input file is larger than MAX_OPEN_BYTES)
+    all_images = {}  # read before the audit hook (the input file is larger than MAX_OPEN_BYTES)
     for dataset in args.datasets:
         info = public[dataset]
         raw = np.fromfile(args.tmpdir / f"images_{dataset}.u8", dtype=np.uint8)
         all_images[dataset] = torch.from_numpy(raw.reshape(info["n"], *info["image_shape"]).copy())
         del raw
     if device.type == "cuda":
-        torch.cuda.device_count()  # cached before the sandbox (may use ctypes/NVML)
+        torch.cuda.device_count()  # cached before the audit hook (may use ctypes/NVML)
     kind, _, target = args.target.partition(":")
+    # 2. Python-level audit hook, before any method code is imported.
     install_sandbox([TEST_DIR, WORKSPACE / ".git"], allowed_large=[CLIP_CHECKPOINT])
     if kind == "baseline":
         build = BASELINES[target]

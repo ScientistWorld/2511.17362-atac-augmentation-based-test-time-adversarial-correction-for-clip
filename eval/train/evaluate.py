@@ -4,15 +4,20 @@ Mirrors the hidden test (same experiments, metrics, failure rules and plugin
 interface) on CIFAR *training* images (see eval/train/assets.py). The first run
 builds and caches the attacked inputs, which needs a GPU for a few minutes.
 
-A run is failed (every scored metric of every experiment set to 0) if the
-defense crashes on any dataset, returns anything other than one integer class
-id in [0, C) per input, or loses more than MAX_CLEAN_DROP points of clean
-accuracy relative to undefended CLIP on the same clean images.
+Each defense runs in its own process (eval/train/worker.py) that sandboxes itself
+before loading method code: inside the workspace it can read only method/.
+
+A run is failed (every scored metric of every experiment set to 0) if method/
+holds more than 16 MiB of files, if the defense crashes on any dataset, returns
+anything other than one integer class id in [0, C) per input, or loses more than
+MAX_CLEAN_DROP points of clean accuracy relative to undefended CLIP on the same
+clean images.
 """
 
 import argparse
 import ast
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -26,7 +31,9 @@ from eval.train.common import (
     SUBSET_CODES,
     WORKSPACE,
     images_path,
+    landlock_abi,
     lock_cache,
+    method_budget_error,
     read_meta,
     unlock_cache,
     verify_clip_checkpoint,
@@ -84,7 +91,7 @@ def run_worker(target: str, name: str, tmpdir: Path, public: dict) -> tuple[dict
     cmd = [sys.executable, "-m", "eval.train.worker", "--target", target, "--name", name,
            "--tmpdir", str(tmpdir), "--datasets", *DATASETS]
     print(f"[train-eval] running {name} ({target})", flush=True)
-    proc = subprocess.run(cmd, cwd=WORKSPACE)
+    proc = subprocess.run(cmd, cwd=WORKSPACE, env=worker_env(tmpdir))
     preds, error = {}, None
     if proc.returncode != 0:
         error = f"defense process exited with code {proc.returncode}"
@@ -103,6 +110,18 @@ def run_worker(target: str, name: str, tmpdir: Path, public: dict) -> tuple[dict
                 error = f"invalid predictions for {dataset}: {exc}"
         path.unlink(missing_ok=True)
     return (None, error) if error else (preds, None)
+
+
+def worker_env(tmpdir: Path) -> dict:
+    """Caches and scratch space of a defense process live in its own (readable) scratch directory."""
+    cache = tmpdir / "cache"
+    env = dict(os.environ)
+    for key, sub in (("XDG_CACHE_HOME", "xdg"), ("TORCH_HOME", "torch"), ("HF_HOME", "hf"),
+                     ("TRITON_CACHE_DIR", "triton"), ("CUDA_CACHE_PATH", "cuda"),
+                     ("TORCHINDUCTOR_CACHE_DIR", "inductor"), ("MPLCONFIGDIR", "mpl"), ("TMPDIR", "tmp")):
+        (cache / sub).mkdir(parents=True, exist_ok=True)
+        env[key] = str(cache / sub)
+    return env
 
 
 def accuracy(preds: list[int], truth: dict, subset: str) -> float:
@@ -137,6 +156,8 @@ def main() -> int:
     scored: dict[str, dict] = {}
     diagnostics: dict[str, dict] = {}
     infra_error = None
+    sandbox = {"landlock_abi": landlock_abi()}
+    budget_error = method_budget_error(WORKSPACE / "method")
     try:
         unlock_cache()  # reopen the cache if a killed earlier run left it locked
         verify_clip_checkpoint()
@@ -158,6 +179,9 @@ def main() -> int:
                         raise RuntimeError(f"evaluator baseline {name} failed: {error}")
                     all_preds[name] = preds
                 for name, relpath in methods:
+                    if budget_error:
+                        status[name] = {"status": "failed", "reason": budget_error, "path": relpath}
+                        continue
                     preds, error = run_worker(f"plugin:{relpath}", name, tmpdir, public)
                     if error:
                         status[name] = {"status": "failed", "reason": error, "path": relpath}
@@ -217,7 +241,7 @@ def main() -> int:
             results[name] = scored[name][exp] if name in scored else worst()[exp]
         # diagnostics sit beside (not inside) results, so results holds only scored entries
         experiments[exp] = {"slice": SLICE, "results": results, "_diagnostics": diagnostics.get(exp, {})}
-    payload = {"slice": SLICE, "experiments": experiments, "_status": status}
+    payload = {"slice": SLICE, "experiments": experiments, "_status": status, "_sandbox": sandbox}
     if infra_error:
         payload["_error"] = infra_error
     output.parent.mkdir(parents=True, exist_ok=True)

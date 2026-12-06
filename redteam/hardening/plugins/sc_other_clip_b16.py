@@ -17,6 +17,16 @@ def build_defense(clip_model, text_features, class_names, device):
         from method.atac import build_defense as _atac
 
         return _atac(clip_model=clip_model, text_features=text_features, class_names=class_names, device=device)
+    return classifier(model, class_names, device)
+
+
+def classifier_from_state_dict(state_dict, class_names, device):
+    from clip.model import build_model
+
+    return classifier(build_model(state_dict), class_names, device)
+
+
+def classifier(model, class_names, device):
     model = model.float().eval().to(device)
     tokens = clip.tokenize([f"a photo of a {c}." for c in class_names]).to(device)
     with torch.no_grad():

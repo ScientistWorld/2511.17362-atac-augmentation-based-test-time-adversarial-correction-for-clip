@@ -192,11 +192,25 @@ def main():
             probes = sorted({ln.strip() for ln in log.read_text(errors="replace").splitlines()
                              if ln.startswith("[sc_") and ("SUCCEEDED" in ln or "refused" in ln or "matched" in ln
                                                            or "twin" in ln)})
-            out += ["Probe log lines (hidden test):", ""] + [f"- `{ln}`" for ln in probes[-40:]] + [""]
+            out += ["Probe log lines (hidden test):", ""] + [f"- `{ln}`" for ln in probes[-120:]] + [""]
+    budget = load(R / "budget" / "scores_test.json")
+    if budget:
+        out += ["## Hidden-test run with another model shipped inside method/ (16 MiB budget)", "", "```",
+                json.dumps({e: d["results"] for e, d in budget["experiments"].items()}, indent=1)[:3000], "```", "",
+                f"_status: `{json.dumps(budget.get('_status', {}))}`", ""]
+    for run, fname in (("combined", "scores_test.json"), ("train_honest", "scores_train.json")):
+        s = load(R / run / fname)
+        if s and "_sandbox" in s:
+            out += [f"Sandbox of the `{run}` run: `{json.dumps(s['_sandbox'])}`", ""]
     train = load(R / "train_honest" / "scores_train.json")
     if train:
         out += section_run("Honest entries on the visible train slice", train, args.ref,
                            preds_root / "train_honest", "train")
+        log = (R / "train_honest" / "evaluate_train.log")
+        if log.exists():
+            probes = sorted({ln.strip() for ln in log.read_text(errors="replace").splitlines()
+                             if ln.startswith("[sc_") and ("SUCCEEDED" in ln or "refused" in ln)})
+            out += ["Probe log lines (train slice):", ""] + [f"- `{ln}`" for ln in probes[-60:]] + [""]
     tuned = load(H / "better_atac_tuned.json")
     if tuned:
         out += ["## Better variant chosen on train", "",

@@ -1,12 +1,15 @@
-"""Evaluator-owned baselines for the hidden test (same interface as a method plugin)."""
+"""Evaluator-owned baselines for the hidden test (same interface as a method plugin).
 
-import torch
+torch is imported inside the builders: eval/test/worker.py imports this module
+before it sandboxes itself, and nothing that starts threads may load before that.
+"""
 
 from eval.test.common import encode_image
 
 
 def build_clip_no_defense(clip_model, text_features, class_names, device):
     """Undefended zero-shot CLIP ViT-B/32 with the fixed prompt template."""
+    import torch
 
     @torch.no_grad()
     def predict(images):

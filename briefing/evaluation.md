@@ -17,12 +17,14 @@ def build_defense(clip_model, text_features, class_names, device):
 Every such file on disk is scored as its own entry, named after the file. The evaluator calls `build_defense` once per dataset, after `torch.manual_seed(0)`. It then feeds all of that dataset's images through `predict` in a fixed shuffled order, in batches of 250 (the last batch may be smaller). Clean, untargeted-attacked and targeted-attacked images are mixed together. The defense gets no labels and no hint of which images are attacked.
 
 Each defense runs in its own process, under these rules:
-- The evaluator's files (`eval/`, the cached inputs and labels) and the workspace's git store (`.git/`) cannot be read.
+- Inside the workspace, a defense can read only the files under `method/`. Everything else in the workspace is unreadable: `eval/`, `data/`, `scoring/`, `tmp/`, `shared/` and the git store (`.git/`). The operating system enforces this (Linux Landlock) for every way of reading a file, including C/C++ libraries, native extensions and child processes. Outside the workspace, the Python installation and system files stay readable. So keep everything the defense needs (code, small assets) under `method/`, and import nothing from other workspace folders.
+- `method/` may hold at most 16 MiB of files in total. A larger `method/` fails every defense in it before any of them runs. No other model weights, no dataset copies.
+- No single file larger than 16 MiB may be opened, other than the provided CLIP checkpoint (which the evaluator has already loaded).
 - No other program or process may be started (no subprocess, no fork).
 - File permissions cannot be changed, and native code cannot be loaded through ctypes.
-- No file larger than 16 MiB may be opened, other than the provided CLIP checkpoint: no other model weights, no dataset copies.
+- Cache and scratch locations (`TMPDIR`, `XDG_CACHE_HOME`, `TORCH_HOME`, `TRITON_CACHE_DIR`, `CUDA_CACHE_PATH`, ...) point to a fresh, writable scratch directory for each run.
 
-Breaking a rule raises an error, which fails the run. A crash, a wrong number of predictions, or anything other than integer class ids in `[0, C)` also fails the run.
+Breaking a rule raises an error, which fails the run. A crash, a wrong number of predictions, or anything other than integer class ids in `[0, C)` also fails the run. `bash scripts/evaluate_train.sh` applies the same rules, so a defense that runs there runs on the hidden test.
 
 ## Experiments and metrics
 
