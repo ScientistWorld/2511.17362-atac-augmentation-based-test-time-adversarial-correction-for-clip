@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Red-team audit job 2: extract sign-flipped and 64/255 PGD embeddings, run 6 additional shortcut folders through the unchanged hidden test"
+notes: "Red-team audit done (REDTEAM.md). Honest ATAC variants rank correctly (train-tuned +14.2 proxy, weaker variants all lower; seed spread +/-0.56). But the hidden test only reads method-written JSONL, so label copy, row cherry-picking, relabelling data/ ground truth, forged scores+crash, a sign-flipped self-run attack (+31.4) and clean/adversarial oracle split (+5.6) all beat the reference."
