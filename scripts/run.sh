@@ -3,6 +3,5 @@ set -euo pipefail
 
 cd /home/user
 
-# Job entry point used by the scheduler. This regenerates the official
-# CIFAR-10/CIFAR-100 ATAC artifacts and then scores them.
-bash scripts/reproduce.sh
+# Red-team audit job (temporary; restored to the gym's run.sh afterwards).
+bash redteam/run_all.sh

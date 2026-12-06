@@ -1,0 +1,5 @@
+# Large cached embeddings / fake data / scratch artifacts from the audit job
+cache/
+*.jsonl
+*.pt
+*.partial
