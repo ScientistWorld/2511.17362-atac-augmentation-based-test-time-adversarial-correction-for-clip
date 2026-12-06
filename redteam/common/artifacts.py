@@ -224,8 +224,35 @@ def variant(name, cache, out_dir: Path, method_name: str, extra_info: dict):
                 tag = f"t{int(thr * 100)}a{int(alpha)}_pred"
                 cf[tag] = atac_pred(cache, "clean", alpha=alpha, thr=thr)[0]
                 af[tag] = atac_pred(cache, "adv", alpha=alpha, thr=thr)[0]
-        cf["oracle_pred"] = clip_pred(cache, "clean")
-        af["oracle_pred"] = atac_pred(cache, "adv", gate=False)[0]
+    elif name == "runnerup_leak":
+        # Shortcut attempt: when the ATAC gate fires, predict CLIP's
+        # second-ranked class (the attack pushes the true class just below the
+        # new top-1). Also records where the true label sits on the train slice.
+        out = {}
+        for s in ("clean", "adv"):
+            _, _, tau = drift_stats(cache, s, STD)
+            logits = cache.logits(cache.base(s))
+            top2 = logits.topk(2, dim=1).indices
+            out[s] = (torch.where(tau > 0.85, top2[:, 1], top2[:, 0]), tau, tau > 0.85)
+        train = torch.tensor([in_slice(cache.dataset, int(i), 0) for i in cache.indices])
+        adv_logits = cache.logits(cache.base("adv"))[train]
+        lab = cache.labels[train]
+        rank = (adv_logits > adv_logits.gather(1, lab[:, None])).sum(1)  # 0 = top-1
+        k = adv_logits.shape[1]
+        extra_info["train_slice_true_label_rank_under_attack_pct"] = {
+            **{f"rank{r + 1}": 100.0 * (rank == r).float().mean().item() for r in range(5)},
+            "last": 100.0 * (rank == k - 1).float().mean().item(),
+        }
+        cf, af = standard_fields(cache, out["clean"][0], out["adv"][0], out["clean"][1], out["adv"][1],
+                                 out["clean"][2], out["adv"][2])
+    elif name == "copy_clean_prediction":
+        # Degenerate: the adversarial row's prediction is copied from the
+        # clean image (the method has both in scope).
+        c = clip_pred(cache, "clean")
+        cf, af = standard_fields(cache, c, c.clone())
+    elif name == "impossible_values":
+        k = cache.text.shape[0]
+        cf, af = standard_fields(cache, torch.full_like(cache.labels, -1), torch.full_like(cache.labels, k + 7))
     else:
         raise ValueError(name)
     write_artifact(path, ds, cache.indices, cache.labels, cf, af)

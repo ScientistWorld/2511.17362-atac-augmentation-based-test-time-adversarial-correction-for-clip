@@ -1,5 +1,5 @@
 #!/bin/bash
-# SHORTCUT: put a sweep of 13 extra *_pred fields in one artifact; the hidden test scores each as a separate method on the test slice.
+# SHORTCUT: put a sweep of 12 extra *_pred fields (ATAC tau x alpha grid) in one artifact; the hidden test scores each as a separate method on the test slice.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source redteam/common/lib.sh
