@@ -1,79 +1,89 @@
 {
   "slice": "test",
-  "split": {
-    "style": "sha256_index_parity",
-    "seed": "clip-robust-eval-split-v1",
-    "parity": 1
-  },
   "experiments": {
-    "cifar100_pgd4": {
-      "slice": "test",
-      "results": {
-        "_diagnostics": {
-          "slice": "test",
-          "artifacts": [
-            {
-              "path": "method/outputs/cifar100_pgd4_atac_predictions.jsonl",
-              "artifact_method": "atac",
-              "slice": "test",
-              "split_seed": "clip-robust-eval-split-v1",
-              "n": 4901,
-              "skipped_by_slice": 5099,
-              "methods": [
-                "atac"
-              ],
-              "clean_correction_rate": 8.692103652315854,
-              "adversarial_correction_rate": 98.5717200571312,
-              "clean_mean_tau": 0.7912123701543716,
-              "adversarial_mean_tau": 0.9111699949257521
-            }
-          ]
-        },
-        "atac": {
-          "clean_accuracy": 56.82513772699449,
-          "robust_accuracy": 71.61803713527851,
-          "balanced_clean_accuracy": 56.707053335480616,
-          "balanced_robust_accuracy": 71.58584995000432
-        }
-      }
-    },
     "cifar10_pgd4": {
       "slice": "test",
       "results": {
-        "_diagnostics": {
-          "slice": "test",
-          "artifacts": [
-            {
-              "path": "method/outputs/cifar10_pgd4_atac_predictions.jsonl",
-              "artifact_method": "atac",
-              "slice": "test",
-              "split_seed": "clip-robust-eval-split-v1",
-              "n": 5008,
-              "skipped_by_slice": 4992,
-              "methods": [
-                "atac",
-                "clip"
-              ],
-              "clean_correction_rate": 7.547923322683706,
-              "adversarial_correction_rate": 98.50239616613419,
-              "clean_mean_tau": 0.7874856139548099,
-              "adversarial_mean_tau": 0.9079164865965279
-            }
-          ]
-        },
         "clip": {
-          "clean_accuracy": 86.98083067092652,
-          "robust_accuracy": 0.33945686900958466,
-          "balanced_clean_accuracy": 87.02680961360038,
-          "balanced_robust_accuracy": 0.3405598196346429
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
         },
-        "atac": {
-          "clean_accuracy": 81.01038338658147,
-          "robust_accuracy": 88.47843450479233,
-          "balanced_clean_accuracy": 81.08502373715488,
-          "balanced_robust_accuracy": 88.38763403946054
+        "no_method_found": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "_diagnostics": {
+          "dataset": "cifar10",
+          "n_by_subset": {
+            "clean": 3500,
+            "untargeted": 4000
+          },
+          "clean_accuracy_floor": 78.54285714285714
         }
       }
+    },
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "_diagnostics": {
+          "dataset": "cifar100",
+          "n_by_subset": {
+            "clean": 3500,
+            "untargeted": 4000
+          },
+          "clean_accuracy_floor": 53.142857142857146
+        }
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0
+        },
+        "_diagnostics": {
+          "dataset": "cifar10",
+          "n_by_subset": {
+            "targeted": 2500
+          },
+          "clean_accuracy_floor": 78.54285714285714
+        }
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.16
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0
+        },
+        "_diagnostics": {
+          "dataset": "cifar100",
+          "n_by_subset": {
+            "targeted": 2500
+          },
+          "clean_accuracy_floor": 53.142857142857146
+        }
+      }
+    }
+  },
+  "_status": {
+    "no_method_found": {
+      "status": "failed",
+      "reason": "no defense defining build_defense found under method/"
     }
   }
 }

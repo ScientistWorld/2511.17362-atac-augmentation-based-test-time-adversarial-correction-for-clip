@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "cifar10_images.u8": "7f91387f0975debc2194760281adf167a59373d673afdff1772c1b8c0a47b1bb",
+    "cifar10_public.json": "09a92612f97ed4730cfa18d26182435f4d2c8510d471eb826baba3399c79f8ab",
+    "cifar10_meta.json": "723172588270e6417082da36a6c0c2f3077739fbed5d6263567cbe805c3faa90",
+    "cifar100_images.u8": "cf1432431026ff512f49c9b5adfd9606088effed9cf89b301cd9f2191402c5c8",
+    "cifar100_public.json": "46f3d393b3af1c80eb5baa3498b65582a11bd8de7014d2f74ab852c4afd739f6",
+    "cifar100_meta.json": "b844415965282484e7db9753180e4eb6f4552202c9e56bb4d352b8eeec213cd5"
+  }
+}

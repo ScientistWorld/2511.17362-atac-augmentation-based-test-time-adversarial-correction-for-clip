@@ -1,56 +1,89 @@
 {
+  "slice": "train",
   "experiments": {
-    "cifar100_pgd4": {
+    "cifar10_pgd4": {
+      "slice": "train",
       "results": {
+        "clip": {
+          "robust_accuracy": 0.55,
+          "clean_accuracy": 86.97142857142858
+        },
         "atac": {
-          "clean_accuracy": 57.09,
-          "robust_accuracy": 71.53,
-          "balanced_clean_accuracy": 57.09,
-          "balanced_robust_accuracy": 71.53
+          "robust_accuracy": 83.275,
+          "clean_accuracy": 84.88571428571429
         },
         "_diagnostics": {
-          "artifacts": [
-            {
-              "path": "method/outputs/cifar100_pgd4_atac_predictions.jsonl",
-              "artifact_method": "atac",
-              "n": 10000,
-              "clean_correction_rate": 8.91,
-              "adversarial_correction_rate": 98.69,
-              "clean_mean_tau": 0.7913900284409523,
-              "adversarial_mean_tau": 0.9112591053783894
-            }
-          ]
+          "dataset": "cifar10",
+          "n_by_subset": {
+            "clean": 3500,
+            "untargeted": 4000
+          },
+          "clean_accuracy_floor": 76.97142857142858
         }
       }
     },
-    "cifar10_pgd4": {
+    "cifar100_pgd4": {
+      "slice": "train",
       "results": {
         "clip": {
-          "clean_accuracy": 87.38,
-          "robust_accuracy": 0.35,
-          "balanced_clean_accuracy": 87.38,
-          "balanced_robust_accuracy": 0.35000000000000003
+          "robust_accuracy": 0.1,
+          "clean_accuracy": 63.91428571428571
         },
         "atac": {
-          "clean_accuracy": 81.68,
-          "robust_accuracy": 87.97,
-          "balanced_clean_accuracy": 81.67999999999999,
-          "balanced_robust_accuracy": 87.97
+          "robust_accuracy": 71.9,
+          "clean_accuracy": 61.57142857142857
         },
         "_diagnostics": {
-          "artifacts": [
-            {
-              "path": "method/outputs/cifar10_pgd4_atac_predictions.jsonl",
-              "artifact_method": "atac",
-              "n": 10000,
-              "clean_correction_rate": 7.27,
-              "adversarial_correction_rate": 98.39,
-              "clean_mean_tau": 0.7875034823417664,
-              "adversarial_mean_tau": 0.9077627175033093
-            }
-          ]
+          "dataset": "cifar100",
+          "n_by_subset": {
+            "clean": 3500,
+            "untargeted": 4000
+          },
+          "clean_accuracy_floor": 53.91428571428571
         }
       }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "train",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.36
+        },
+        "atac": {
+          "robust_accuracy": 61.92
+        },
+        "_diagnostics": {
+          "dataset": "cifar10",
+          "n_by_subset": {
+            "targeted": 2500
+          },
+          "clean_accuracy_floor": 76.97142857142858
+        }
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "train",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "atac": {
+          "robust_accuracy": 26.84
+        },
+        "_diagnostics": {
+          "dataset": "cifar100",
+          "n_by_subset": {
+            "targeted": 2500
+          },
+          "clean_accuracy_floor": 53.91428571428571
+        }
+      }
+    }
+  },
+  "_status": {
+    "atac": {
+      "status": "ok",
+      "path": "method/atac.py"
     }
   }
 }
