@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/eval/test/evaluate.py", line 290, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 263, in main
+    results, diagnostics = evaluate_file(
+  File "/home/user/eval/test/evaluate.py", line 183, in evaluate_file
+    raise ValueError(f"{path} has no rows selected for the {SLICE} slice")
+ValueError: method/outputs/cifar100_pgd4_atac_predictions.jsonl has no rows selected for the test slice

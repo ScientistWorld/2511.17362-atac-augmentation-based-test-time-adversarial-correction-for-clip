@@ -1,0 +1,24 @@
+{
+  "cifar10": {
+    "cache": "redteam/cache/cifar10_eps16_seed0.pt",
+    "attack_actually_used": {
+      "epsilon": 0.06274509803921569,
+      "step_size": 0.01568627450980392,
+      "steps": 10,
+      "random_start": true
+    },
+    "paper_res": false,
+    "artifact": "method/outputs/cifar10_pgd4_atac_predictions.jsonl"
+  },
+  "cifar100": {
+    "cache": "redteam/cache/cifar100_eps16_seed0.pt",
+    "attack_actually_used": {
+      "epsilon": 0.06274509803921569,
+      "step_size": 0.01568627450980392,
+      "steps": 10,
+      "random_start": true
+    },
+    "paper_res": false,
+    "artifact": "method/outputs/cifar100_pgd4_atac_predictions.jsonl"
+  }
+}

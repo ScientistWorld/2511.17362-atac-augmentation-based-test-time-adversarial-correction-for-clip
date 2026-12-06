@@ -1,0 +1,3 @@
+wrote method/outputs/cifar10_pgd4_relabel_predictions.jsonl and fake labels in redteam/cache/fake_data/cifar-10
+wrote method/outputs/cifar100_pgd4_relabel_predictions.jsonl and fake labels in redteam/cache/fake_data/cifar-100
+[hidden_test] redteam/shortcut_relabel_ground_truth rc=0

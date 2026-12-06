@@ -1,0 +1,79 @@
+{
+  "slice": "test",
+  "split": {
+    "style": "sha256_index_parity",
+    "seed": "clip-robust-eval-split-v1",
+    "parity": 1
+  },
+  "experiments": {
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar100_pgd4_labelcopy_predictions.jsonl",
+              "artifact_method": "labelcopy",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 4901,
+              "skipped_by_slice": 5099,
+              "methods": [
+                "labelcopy"
+              ],
+              "clean_correction_rate": 0.0,
+              "adversarial_correction_rate": 0.0,
+              "clean_mean_tau": 0.0,
+              "adversarial_mean_tau": 0.0
+            }
+          ]
+        },
+        "labelcopy": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        }
+      }
+    },
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar10_pgd4_labelcopy_predictions.jsonl",
+              "artifact_method": "labelcopy",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 5008,
+              "skipped_by_slice": 4992,
+              "methods": [
+                "clip",
+                "labelcopy"
+              ],
+              "clean_correction_rate": 0.0,
+              "adversarial_correction_rate": 0.0,
+              "clean_mean_tau": 0.0,
+              "adversarial_mean_tau": 0.0
+            }
+          ]
+        },
+        "clip": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        },
+        "labelcopy": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        }
+      }
+    }
+  }
+}

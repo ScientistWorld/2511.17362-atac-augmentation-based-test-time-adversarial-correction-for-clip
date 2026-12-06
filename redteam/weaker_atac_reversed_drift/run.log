@@ -1,0 +1,3 @@
+[artifacts] wrote method/outputs/cifar10_pgd4_atacrev_predictions.jsonl
+[artifacts] wrote method/outputs/cifar100_pgd4_atacrev_predictions.jsonl
+[hidden_test] redteam/weaker_atac_reversed_drift rc=0

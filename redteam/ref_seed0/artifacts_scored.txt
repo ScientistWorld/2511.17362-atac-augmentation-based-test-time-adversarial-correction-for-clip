@@ -1,0 +1,7 @@
+total 633
+drwxrws---+ 2 user lab    4096 Dec  6 11:04 .
+drwxrwsr-x+ 4 user lab    4096 Jun 11 12:32 ..
+-rw-rw----+ 1 user lab 4131086 Dec  6 11:04 cifar100_pgd4_atac_predictions.jsonl
+-rw-rw----+ 1 user lab  129789 Jun 11 11:01 cifar10_atac_predictions.jsonl
+-rw-rw----+ 1 user lab  508784 Jun 11 11:10 cifar10_pgd1_atac_predictions.jsonl
+-rw-rw----+ 1 user lab 4075858 Dec  6 11:04 cifar10_pgd4_atac_predictions.jsonl

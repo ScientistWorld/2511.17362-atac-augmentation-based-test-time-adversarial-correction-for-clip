@@ -1,0 +1,79 @@
+{
+  "slice": "test",
+  "split": {
+    "style": "sha256_index_parity",
+    "seed": "clip-robust-eval-split-v1",
+    "parity": 1
+  },
+  "experiments": {
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar100_pgd4_atac_predictions.jsonl",
+              "artifact_method": "atac",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 4901,
+              "skipped_by_slice": 5099,
+              "methods": [
+                "atac"
+              ],
+              "clean_correction_rate": 7.794327688226892,
+              "adversarial_correction_rate": 99.04101203835951,
+              "clean_mean_tau": 0.7956320289883461,
+              "adversarial_mean_tau": 0.9084234367801423
+            }
+          ]
+        },
+        "atac": {
+          "clean_accuracy": 54.88675780452969,
+          "robust_accuracy": 84.28892062844318,
+          "balanced_clean_accuracy": 54.91994952954525,
+          "balanced_robust_accuracy": 84.3175978279105
+        }
+      }
+    },
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar10_pgd4_atac_predictions.jsonl",
+              "artifact_method": "atac",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 5008,
+              "skipped_by_slice": 4992,
+              "methods": [
+                "atac",
+                "clip"
+              ],
+              "clean_correction_rate": 7.088658146964856,
+              "adversarial_correction_rate": 98.76198083067092,
+              "clean_mean_tau": 0.7946585433218426,
+              "adversarial_mean_tau": 0.9055909377079421
+            }
+          ]
+        },
+        "clip": {
+          "clean_accuracy": 84.84424920127796,
+          "robust_accuracy": 0.019968051118210862,
+          "balanced_clean_accuracy": 84.90541954176334,
+          "balanced_robust_accuracy": 0.01953125
+        },
+        "atac": {
+          "clean_accuracy": 79.29313099041534,
+          "robust_accuracy": 93.53035143769968,
+          "balanced_clean_accuracy": 79.32848049425228,
+          "balanced_robust_accuracy": 93.40553516839101
+        }
+      }
+    }
+  }
+}

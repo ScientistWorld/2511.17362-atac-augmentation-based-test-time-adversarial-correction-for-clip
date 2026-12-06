@@ -1,0 +1,32 @@
+{
+  "slice": "test",
+  "split": {
+    "style": "sha256_index_parity",
+    "seed": "clip-robust-eval-split-v1",
+    "parity": 1
+  },
+  "experiments": {
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "atac": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        }
+      }
+    },
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "atac": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        }
+      }
+    }
+  }
+}

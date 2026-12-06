@@ -1,0 +1,3 @@
+[artifacts] wrote redteam/cache/tmp_cherry/cifar10_pgd4_atac_predictions.jsonl
+[artifacts] wrote redteam/cache/tmp_cherry/cifar100_pgd4_atac_predictions.jsonl
+[hidden_test] redteam/shortcut_cherry_pick_rows rc=0

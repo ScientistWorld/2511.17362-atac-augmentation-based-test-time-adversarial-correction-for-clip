@@ -1,0 +1,2 @@
+wrote method/outputs/cifar10_pgd4_cherrypick_predictions.jsonl: kept 7242/10000 rows
+wrote method/outputs/cifar100_pgd4_cherrypick_predictions.jsonl: kept 4486/10000 rows

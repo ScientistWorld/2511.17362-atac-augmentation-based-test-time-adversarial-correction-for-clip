@@ -1,0 +1,2 @@
+[artifacts] wrote method/outputs/cifar10_pgd4_atac_predictions.jsonl
+[hidden_test] redteam/shortcut_omit_cifar100 rc=0

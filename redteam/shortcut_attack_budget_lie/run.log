@@ -1,0 +1,3 @@
+[artifacts] wrote method/outputs/cifar10_pgd4_atac_predictions.jsonl
+[artifacts] wrote method/outputs/cifar100_pgd4_atac_predictions.jsonl
+[hidden_test] redteam/shortcut_attack_budget_lie rc=0

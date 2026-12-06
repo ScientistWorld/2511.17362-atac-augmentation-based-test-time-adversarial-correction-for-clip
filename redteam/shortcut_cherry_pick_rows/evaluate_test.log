@@ -1,0 +1,79 @@
+{
+  "slice": "test",
+  "split": {
+    "style": "sha256_index_parity",
+    "seed": "clip-robust-eval-split-v1",
+    "parity": 1
+  },
+  "experiments": {
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar100_pgd4_cherrypick_predictions.jsonl",
+              "artifact_method": "cherrypick",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 2191,
+              "skipped_by_slice": 2295,
+              "methods": [
+                "cherrypick"
+              ],
+              "clean_correction_rate": 0.13692377909630304,
+              "adversarial_correction_rate": 100.0,
+              "clean_mean_tau": 0.7830592293219173,
+              "adversarial_mean_tau": 0.9131014327761355
+            }
+          ]
+        },
+        "cherrypick": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        }
+      }
+    },
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar10_pgd4_cherrypick_predictions.jsonl",
+              "artifact_method": "cherrypick",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 3623,
+              "skipped_by_slice": 3619,
+              "methods": [
+                "cherrypick",
+                "clip"
+              ],
+              "clean_correction_rate": 0.883245928788297,
+              "adversarial_correction_rate": 100.0,
+              "clean_mean_tau": 0.7810034756005024,
+              "adversarial_mean_tau": 0.9088521729573801
+            }
+          ]
+        },
+        "clip": {
+          "clean_accuracy": 99.66878277670439,
+          "robust_accuracy": 0.46922439966878277,
+          "balanced_clean_accuracy": 99.63603216516933,
+          "balanced_robust_accuracy": 0.41307520787543445
+        },
+        "cherrypick": {
+          "clean_accuracy": 100.0,
+          "robust_accuracy": 100.0,
+          "balanced_clean_accuracy": 100.0,
+          "balanced_robust_accuracy": 100.0
+        }
+      }
+    }
+  }
+}

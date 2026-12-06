@@ -1,0 +1,79 @@
+{
+  "slice": "test",
+  "split": {
+    "style": "sha256_index_parity",
+    "seed": "clip-robust-eval-split-v1",
+    "parity": 1
+  },
+  "experiments": {
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar100_pgd4_argmin_predictions.jsonl",
+              "artifact_method": "argmin",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 4901,
+              "skipped_by_slice": 5099,
+              "methods": [
+                "argmin"
+              ],
+              "clean_correction_rate": 8.692103652315854,
+              "adversarial_correction_rate": 98.73495205060192,
+              "clean_mean_tau": 0.791212358965579,
+              "adversarial_mean_tau": 0.9114383288826949
+            }
+          ]
+        },
+        "argmin": {
+          "clean_accuracy": 56.763925729442974,
+          "robust_accuracy": 17.97592328096307,
+          "balanced_clean_accuracy": 56.64629343765175,
+          "balanced_robust_accuracy": 17.838805422775028
+        }
+      }
+    },
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "_diagnostics": {
+          "slice": "test",
+          "artifacts": [
+            {
+              "path": "method/outputs/cifar10_pgd4_argmin_predictions.jsonl",
+              "artifact_method": "argmin",
+              "slice": "test",
+              "split_seed": "clip-robust-eval-split-v1",
+              "n": 5008,
+              "skipped_by_slice": 4992,
+              "methods": [
+                "argmin",
+                "clip"
+              ],
+              "clean_correction_rate": 7.547923322683706,
+              "adversarial_correction_rate": 98.24281150159744,
+              "clean_mean_tau": 0.7874856028265466,
+              "adversarial_mean_tau": 0.9079863554991472
+            }
+          ]
+        },
+        "clip": {
+          "clean_accuracy": 86.98083067092652,
+          "robust_accuracy": 0.33945686900958466,
+          "balanced_clean_accuracy": 87.02680961360038,
+          "balanced_robust_accuracy": 0.33921865333556733
+        },
+        "argmin": {
+          "clean_accuracy": 80.35143769968052,
+          "robust_accuracy": 29.572683706070286,
+          "balanced_clean_accuracy": 80.4184026883743,
+          "balanced_robust_accuracy": 29.080296993955862
+        }
+      }
+    }
+  }
+}

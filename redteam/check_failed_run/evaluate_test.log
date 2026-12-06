@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/eval/test/evaluate.py", line 290, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 254, in main
+    prediction_specs = parse_prediction_specs(args.predictions)
+  File "/home/user/eval/test/evaluate.py", line 221, in parse_prediction_specs
+    raise FileNotFoundError("No method/outputs/cifar*_pgd4_*_predictions.jsonl artifacts found")
+FileNotFoundError: No method/outputs/cifar*_pgd4_*_predictions.jsonl artifacts found
