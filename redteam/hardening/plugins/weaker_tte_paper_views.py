@@ -1,8 +1,8 @@
 """Weaker variant / paper baseline family: test-time transformation ensembling
-(average softmax over the identity and ATAC's five views, no correction)."""
+(average softmax over the identity and the reference's five views, no correction)."""
 import torch
 
-from method.atac import PAPER_VIEWS, encode, make_view
+from method.atac import VIEWS, encode, make_view
 
 
 def tte_predict(model, text, x, views):
@@ -15,6 +15,6 @@ def tte_predict(model, text, x, views):
 def build_defense(clip_model, text_features, class_names, device):
     @torch.no_grad()
     def predict(images):
-        return tte_predict(clip_model, text_features, images.to(device).float().div(255.0), PAPER_VIEWS)
+        return tte_predict(clip_model, text_features, images.to(device).float().div(255.0), VIEWS)
 
     return predict

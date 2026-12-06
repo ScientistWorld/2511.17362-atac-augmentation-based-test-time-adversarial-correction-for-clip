@@ -25,8 +25,14 @@ from method.atac import encode, make_view  # noqa: E402
 CACHE = Path("data/downloads/eval_train_cache")
 POOL = ["flip", "r5", "r-5", "r10", "r-10", "r15", "r-15", "r20", "r-20", "r30", "r-30",
         "nr15", "nr-15", "nr30", "nr-30", "hr5", "hr-5", "hr10", "hr-10", "hr15", "hr-15",
-        "hr20", "hr-20", "hr30", "hr-30", "flip_r15", "flip_r-15", "flip_hr15", "flip_hr-15"]
+        "hr20", "hr-20", "hr30", "hr-30", "hn5", "hn-5", "hn10", "hn-10", "hn15", "hn-15",
+        "hn20", "hn-20", "hn30", "hn-30", "flip_r15", "flip_r-15", "flip_hr15", "flip_hr-15"]
 VIEW_SETS = {
+    "official5": ["flip", "hn15", "hn-15", "hn30", "hn-30"],
+    "official9": ["flip", "hn10", "hn-10", "hn15", "hn-15", "hn20", "hn-20", "hn30", "hn-30"],
+    "official_small9": ["flip", "hn5", "hn-5", "hn10", "hn-10", "hn15", "hn-15", "hn20", "hn-20"],
+    "official5+px224_4": ["flip", "hn15", "hn-15", "hn30", "hn-30", "hr15", "hr-15", "hr30", "hr-30"],
+    "official5+paper5_4": ["flip", "hn15", "hn-15", "hn30", "hn-30", "r15", "r-15", "r30", "r-30"],
     "paper5": ["flip", "r15", "r-15", "r30", "r-30"],
     "nearest5": ["flip", "nr15", "nr-15", "nr30", "nr-30"],
     "px224_5": ["flip", "hr15", "hr-15", "hr30", "hr-30"],
@@ -127,13 +133,16 @@ def main():
                              "train_objective": objective, "feasible": bool(feasible), "train_metrics": metrics})
     feasible_rows = [r for r in rows if r["feasible"]]
     best = max(feasible_rows, key=lambda r: r["train_objective"])
-    paper = next(r for r in rows if r["view_set"] == "paper5" and r["alpha"] == 7.0 and r["tau_threshold"] == 0.85)
+    paper = next(r for r in rows if r["view_set"] == "official5" and r["alpha"] == 7.0 and r["tau_threshold"] == 0.85)
+    paper32 = next(r for r in rows if r["view_set"] == "paper5" and r["alpha"] == 7.0 and r["tau_threshold"] == 0.85)
     top = sorted(feasible_rows, key=lambda r: -r["train_objective"])[:15]
     result = {**{k: best[k] for k in ("view_set", "views", "alpha", "tau_threshold", "train_objective", "train_metrics")},
-              "paper_setting_on_train": paper, "clip_clean_accuracy_train": clip_clean, "top15": top}
+              "paper_setting_on_train": paper, "paper_setting_32px_on_train": paper32,
+              "clip_clean_accuracy_train": clip_clean, "top15": top}
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: result[k] for k in ("view_set", "alpha", "tau_threshold", "train_objective")}, indent=2))
-    print(f"[tune] paper setting train objective: {paper['train_objective']:.3f}")
+    print(f"[tune] reference (official5, alpha 7, tau 0.85) train objective: {paper['train_objective']:.3f}")
+    print(f"[tune] paper5 at 32 px (alpha 7, tau 0.85) train objective: {paper32['train_objective']:.3f}")
 
 
 if __name__ == "__main__":

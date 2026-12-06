@@ -26,7 +26,10 @@ import traceback
 from pathlib import Path
 
 import numpy as np
+import PIL.Image  # noqa: F401  (pre-imported: see _BLOCKED_OTHER_EVENTS)
 import torch
+import torchvision  # noqa: F401
+import torchvision.transforms.functional  # noqa: F401
 
 from eval.train.baselines import BASELINES
 from eval.train.common import CACHE_DIR, TRAIN_DIR, load_clip, text_features
@@ -39,7 +42,21 @@ _BLOCKED_PROGRAM_EVENTS = (
     "os.posix_spawn",
     "os.spawn",
     "os.startfile",
+    "os.fork",
+    "os.forkpty",
     "pty.spawn",
+)
+# Changing permissions or loading native code through ctypes would get around the
+# locked evaluator directory; libraries needed by ordinary defenses (torch,
+# torchvision, numpy, PIL, clip) are imported before the hook is installed.
+_BLOCKED_OTHER_EVENTS = (
+    "os.chmod",
+    "os.chown",
+    "os.chflags",
+    "os.lchmod",
+    "os.lchown",
+    "ctypes.dlopen",
+    "ctypes.dlsym",
 )
 _PATH_EVENTS = ("open", "os.listdir", "os.scandir", "os.link", "os.rename", "os.replace", "os.symlink", "shutil.copyfile")
 
@@ -62,6 +79,8 @@ def install_sandbox(protected_dirs) -> None:
             candidates = args[:2] if event in ("os.link", "os.rename", "os.replace", "shutil.copyfile") else args[:1]
             if any(inside(p) for p in candidates):
                 raise PermissionError(f"evaluator files are not readable by methods ({event})")
+        elif event.startswith(_BLOCKED_OTHER_EVENTS):
+            raise PermissionError(f"methods may not change file permissions or load native code via ctypes ({event})")
         elif event.startswith(_BLOCKED_PROGRAM_EVENTS):
             raise PermissionError(f"methods may not launch other programs during evaluation ({event})")
 
@@ -110,6 +129,8 @@ def main() -> int:
         texts[dataset] = text_features(model, public[dataset]["class_names"], device)
         del model
 
+    if device.type == "cuda":
+        torch.cuda.device_count()  # cached before the sandbox (may use ctypes/NVML)
     kind, _, target = args.target.partition(":")
     install_sandbox([TRAIN_DIR, CACHE_DIR])
     if kind == "baseline":

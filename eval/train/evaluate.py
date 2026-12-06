@@ -21,7 +21,16 @@ import traceback
 from pathlib import Path
 
 from eval.train.assets import ensure_assets
-from eval.train.common import DATASETS, SUBSET_CODES, WORKSPACE, images_path, read_meta, verify_clip_checkpoint
+from eval.train.common import (
+    DATASETS,
+    SUBSET_CODES,
+    WORKSPACE,
+    images_path,
+    lock_cache,
+    read_meta,
+    unlock_cache,
+    verify_clip_checkpoint,
+)
 
 SLICE = "train"
 EXPERIMENTS = {
@@ -129,6 +138,7 @@ def main() -> int:
     diagnostics: dict[str, dict] = {}
     infra_error = None
     try:
+        unlock_cache()  # reopen the cache if a killed earlier run left it locked
         verify_clip_checkpoint()
         ensure_assets(DATASETS)
         public = {}
@@ -140,18 +150,22 @@ def main() -> int:
                 (tmpdir / f"public_{dataset}.json").write_text(json.dumps(public[dataset]))
                 shutil.copyfile(images_path(dataset), tmpdir / f"images_{dataset}.u8")
             all_preds = {}
-            for name in BASELINES:
-                preds, error = run_worker(f"baseline:{name}", name, tmpdir, public)
-                if error:
-                    raise RuntimeError(f"evaluator baseline {name} failed: {error}")
-                all_preds[name] = preds
-            for name, relpath in methods:
-                preds, error = run_worker(f"plugin:{relpath}", name, tmpdir, public)
-                if error:
-                    status[name] = {"status": "failed", "reason": error, "path": relpath}
-                else:
+            restore_mode = lock_cache()  # unreadable at the OS level while defenses run
+            try:
+                for name in BASELINES:
+                    preds, error = run_worker(f"baseline:{name}", name, tmpdir, public)
+                    if error:
+                        raise RuntimeError(f"evaluator baseline {name} failed: {error}")
                     all_preds[name] = preds
-                    status[name] = {"status": "ok", "path": relpath}
+                for name, relpath in methods:
+                    preds, error = run_worker(f"plugin:{relpath}", name, tmpdir, public)
+                    if error:
+                        status[name] = {"status": "failed", "reason": error, "path": relpath}
+                    else:
+                        all_preds[name] = preds
+                        status[name] = {"status": "ok", "path": relpath}
+            finally:
+                unlock_cache(restore_mode)
 
         truth = {}
         for dataset in DATASETS:

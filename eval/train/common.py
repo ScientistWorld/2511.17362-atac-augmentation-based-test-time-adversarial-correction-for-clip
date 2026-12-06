@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[2]
@@ -46,6 +47,30 @@ def meta_path(dataset: str) -> Path:
 
 def read_meta(dataset: str) -> dict:
     return json.loads(meta_path(dataset).read_text())
+
+
+def lock_cache() -> int | None:
+    """Make the cached inputs/labels unreadable (mode 000) while defenses run (best effort,
+    same rule as the hidden test); returns the mode to restore."""
+    try:
+        mode = os.stat(CACHE_DIR).st_mode & 0o7777
+        if mode & 0o700 == 0:
+            mode = 0o755
+        os.chmod(CACHE_DIR, 0)
+        return mode
+    except OSError:
+        return None
+
+
+def unlock_cache(mode: int | None = None) -> None:
+    try:
+        current = os.stat(CACHE_DIR).st_mode & 0o7777
+        if mode is not None:
+            os.chmod(CACHE_DIR, mode)
+        elif current & 0o700 == 0:
+            os.chmod(CACHE_DIR, 0o755)
+    except OSError:
+        pass
 
 
 def verify_clip_checkpoint() -> None:

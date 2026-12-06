@@ -20,10 +20,15 @@ f_corr = f_adv - alpha * mean(d), i.e. it moves *toward* the views, which is the
 direction above (drift_sign=+1). The printed sign (drift_sign=-1) gives ~0%
 robust accuracy.
 
-The defense is applied to the image the classifier receives (here the 32x32
-CIFAR image; augmentations act on that input, rotations use bilinear
-interpolation with zero fill) and then encoded with CLIP's own preprocessing
-(bicubic resize to 224, CLIP mean/std), the same pipeline the attack targets.
+Where the views are applied: the classifier receives the 32x32 CIFAR image and
+encodes it with CLIP's own preprocessing (bicubic resize to 224, CLIP mean/std),
+the same pipeline the attack targets. Two placements of the paper's five views
+are implemented:
+  PAPER_VIEWS_32PX  flip / rotations of the 32x32 input (bilinear, zero fill);
+  OFFICIAL_VIEWS    flip / rotations of the 224x224 image CLIP encodes, with
+                    nearest-neighbour resampling and zero fill, as in the authors'
+                    code (PIL rotate on the 224-px tensor, my_code/atac_utils.py).
+VIEWS below selects the reference placement.
 """
 
 import torch
@@ -33,7 +38,10 @@ from torchvision.transforms import functional as TF
 
 CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
 CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
-PAPER_VIEWS = ("flip", "r15", "r-15", "r30", "r-30")
+PAPER_VIEWS_32PX = ("flip", "r15", "r-15", "r30", "r-30")
+OFFICIAL_VIEWS = ("flip", "hn15", "hn-15", "hn30", "hn-30")
+PAPER_VIEWS = PAPER_VIEWS_32PX  # backwards-compatible name
+VIEWS = OFFICIAL_VIEWS
 PAPER_ALPHA = 7.0
 PAPER_TAU = 0.85
 
@@ -56,6 +64,7 @@ def make_view(x: torch.Tensor, name: str) -> torch.Tensor:
     r<deg>    rotation of the input image, bilinear (paper's views on the 32-px input)
     nr<deg>   rotation of the input image, nearest neighbour (PIL default in the authors' code)
     hr<deg>   rotation after bicubic upsampling to 224 px, bilinear
+    hn<deg>   rotation after bicubic upsampling to 224 px, nearest neighbour (authors' code)
     flip_<v>  flip followed by view <v>
     """
     if name == "id":
@@ -67,6 +76,9 @@ def make_view(x: torch.Tensor, name: str) -> torch.Tensor:
     if name.startswith("hr"):
         up = F.interpolate(x, size=(224, 224), mode="bicubic", align_corners=False).clamp(0.0, 1.0)
         return TF.rotate(up, float(name[2:]), interpolation=InterpolationMode.BILINEAR)
+    if name.startswith("hn"):
+        up = F.interpolate(x, size=(224, 224), mode="bicubic", align_corners=False).clamp(0.0, 1.0)
+        return TF.rotate(up, float(name[2:]), interpolation=InterpolationMode.NEAREST)
     if name.startswith("nr"):
         return TF.rotate(x, float(name[2:]), interpolation=InterpolationMode.NEAREST)
     if name.startswith("r"):
@@ -74,7 +86,8 @@ def make_view(x: torch.Tensor, name: str) -> torch.Tensor:
     raise ValueError(f"unknown view {name}")
 
 
-def atac_features(model, x, views=PAPER_VIEWS, alpha=PAPER_ALPHA, tau_threshold=PAPER_TAU, drift_sign=1.0, gate=True):
+def atac_features(model, x, views=None, alpha=PAPER_ALPHA, tau_threshold=PAPER_TAU, drift_sign=1.0, gate=True):
+    views = VIEWS if views is None else views
     base = encode(model, x)
     aug = torch.stack([encode(model, make_view(x, v)) for v in views], dim=1)
     drifts = (aug - base.unsqueeze(1)) * drift_sign
@@ -85,9 +98,9 @@ def atac_features(model, x, views=PAPER_VIEWS, alpha=PAPER_ALPHA, tau_threshold=
     return torch.where(fire.unsqueeze(1), corrected, base), tau, fire
 
 
-def build_defense(clip_model, text_features, class_names, device, views=PAPER_VIEWS, alpha=PAPER_ALPHA,
+def build_defense(clip_model, text_features, class_names, device, views=None, alpha=PAPER_ALPHA,
                   tau_threshold=PAPER_TAU, drift_sign=1.0, gate=True):
-    views = tuple(views)
+    views = tuple(VIEWS if views is None else views)
 
     @torch.no_grad()
     def predict(images: torch.Tensor) -> torch.Tensor:

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[2]
@@ -42,21 +43,53 @@ def images_path(dataset: str) -> Path:
 
 
 def meta_path(dataset: str) -> Path:
+    """Evaluator-only answers: labels, subset assignment, attack targets, source indices."""
     return ASSETS_DIR / f"{dataset}_meta.json"
+
+
+def public_path(dataset: str) -> Path:
+    """What a defense may know about the inputs: count, image shape, class names."""
+    return ASSETS_DIR / f"{dataset}_public.json"
 
 
 def read_manifest() -> dict:
     return json.loads((ASSETS_DIR / "MANIFEST.json").read_text())
 
 
-def verify_assets(datasets=DATASETS) -> None:
-    manifest = read_manifest()
-    for dataset in datasets:
-        for path in (images_path(dataset), meta_path(dataset)):
-            expected = manifest["sha256"][path.name]
-            actual = sha256_file(path)
-            if actual != expected:
-                raise RuntimeError(f"hidden-test asset {path.name} is corrupted (sha256 {actual} != {expected})")
+def verify_files(paths, manifest: dict) -> None:
+    for path in paths:
+        expected = manifest["sha256"][path.name]
+        actual = sha256_file(path)
+        if actual != expected:
+            raise RuntimeError(f"hidden-test asset {path.name} is corrupted (sha256 {actual} != {expected})")
+
+
+def lock_assets() -> int | None:
+    """Make eval/test/assets unreadable (mode 000) while defenses run; returns the mode to restore.
+
+    Best effort: on a read-only mount, or for root, this changes nothing and the
+    worker's audit hook is the only barrier. A directory left at 000 by a killed
+    run is reopened first (the owner can always chmod).
+    """
+    try:
+        mode = os.stat(ASSETS_DIR).st_mode & 0o7777
+        if mode & 0o700 == 0:
+            mode = 0o755
+        os.chmod(ASSETS_DIR, 0)
+        return mode
+    except OSError:
+        return None
+
+
+def unlock_assets(mode: int | None = None) -> None:
+    try:
+        current = os.stat(ASSETS_DIR).st_mode & 0o7777
+        if mode is not None:
+            os.chmod(ASSETS_DIR, mode)
+        elif current & 0o700 == 0:
+            os.chmod(ASSETS_DIR, 0o755)
+    except OSError:
+        pass
 
 
 def verify_clip_checkpoint() -> None:

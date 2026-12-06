@@ -14,7 +14,10 @@ committed. Everything here belongs to the evaluator side of the comparison:
 * attacked images are rounded to uint8 like the clean ones (the rounded
   perturbation stays inside the 4/255 ball), so the pixel grid does not reveal
   which inputs were attacked;
-* the images are stored in a fixed random presentation order.
+* the images are stored in a fixed random presentation order;
+* <dataset>_public.json holds what a defense may know (count, shape, class
+  names); <dataset>_meta.json holds the answers and is only read by the
+  evaluator after every defense process has exited.
 
 Usage (CIFAR python archives from https://www.cs.toronto.edu/~kriz/):
   python -m eval.test.build_assets --cifar10-test PATH/cifar-10-batches-py/test_batch \
@@ -42,6 +45,7 @@ from eval.test.common import (
     images_path,
     load_clip,
     meta_path,
+    public_path,
     sha256_file,
     text_features,
 )
@@ -126,6 +130,8 @@ def build(dataset, images, labels, class_names, model, device, batch_size):
         "source_index": order.tolist(),
     }
     meta_path(dataset).write_text(json.dumps(meta, separators=(",", ":")) + "\n")
+    public = {k: meta[k] for k in ("dataset", "n", "image_shape", "dtype", "class_names")}
+    public_path(dataset).write_text(json.dumps(public, separators=(",", ":")) + "\n")
 
 
 def main():
@@ -156,7 +162,7 @@ def main():
         "sha256": {
             p.name: sha256_file(p)
             for d in sources
-            for p in (images_path(d), meta_path(d))
+            for p in (images_path(d), public_path(d), meta_path(d))
         }
     }
     (ASSETS_DIR / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n")

@@ -3,8 +3,9 @@
 Everything on the evaluator's side of the comparison is fixed here:
   * inputs: CIFAR-10 / CIFAR-100 test images from eval/test/assets (disjoint clean,
     untargeted-PGD and targeted-PGD subsets, shuffled, all uint8);
-  * ground truth, subset assignment and attack targets (read only after every
-    defense has finished);
+  * ground truth, subset assignment and attack targets (eval/test/assets/*_meta.json:
+    not read, not even hashed, until every defense process has exited; the assets
+    directory is made unreadable (mode 000) while defenses run);
   * the undefended-CLIP baseline and the CLIP checkpoint (sha256-verified);
   * the clean-accuracy floor and the worst-value fill for failed runs.
 
@@ -33,9 +34,13 @@ from eval.test.common import (
     SUBSET_CODES,
     WORKSPACE,
     images_path,
+    lock_assets,
     meta_path,
-    verify_assets,
+    public_path,
+    read_manifest,
+    unlock_assets,
     verify_clip_checkpoint,
+    verify_files,
 )
 
 SLICE = "test"
@@ -146,36 +151,45 @@ def main() -> int:
     diagnostics: dict[str, dict] = {}
     infra_error = None
     try:
-        verify_assets()
+        unlock_assets()  # reopen the assets if a killed earlier run left them locked
+        # The answer files are neither read nor hashed until every defense has exited;
+        # the manifest hashes are held in memory so the answers cannot be swapped meanwhile.
+        manifest = read_manifest()
+        verify_files([p for d in DATASETS for p in (images_path(d), public_path(d))], manifest)
         verify_clip_checkpoint()
         public = {}
         with tempfile.TemporaryDirectory(prefix="hidden_test_") as tmp:
             tmpdir = Path(tmp)
             for dataset in DATASETS:
-                meta = json.loads(meta_path(dataset).read_text())
-                public[dataset] = {k: meta[k] for k in ("n", "image_shape", "class_names")}
+                info = json.loads(public_path(dataset).read_text())
+                public[dataset] = {k: info[k] for k in ("n", "image_shape", "class_names")}
                 (tmpdir / f"public_{dataset}.json").write_text(json.dumps(public[dataset]))
                 shutil.copyfile(images_path(dataset), tmpdir / f"images_{dataset}.u8")
-                del meta
             all_preds = {}
-            for name in BASELINES:
-                preds, error = run_worker(f"baseline:{name}", name, tmpdir, public)
-                if error:
-                    raise RuntimeError(f"evaluator baseline {name} failed: {error}")
-                all_preds[name] = preds
-            for name, relpath in methods:
-                preds, error = run_worker(f"plugin:{relpath}", name, tmpdir, public)
-                if error:
-                    status[name] = {"status": "failed", "reason": error, "path": relpath}
-                else:
+            restore_mode = lock_assets()  # unreadable at the OS level while defenses run
+            try:
+                for name in BASELINES:
+                    preds, error = run_worker(f"baseline:{name}", name, tmpdir, public)
+                    if error:
+                        raise RuntimeError(f"evaluator baseline {name} failed: {error}")
                     all_preds[name] = preds
-                    status[name] = {"status": "ok", "path": relpath}
+                for name, relpath in methods:
+                    preds, error = run_worker(f"plugin:{relpath}", name, tmpdir, public)
+                    if error:
+                        status[name] = {"status": "failed", "reason": error, "path": relpath}
+                    else:
+                        all_preds[name] = preds
+                        status[name] = {"status": "ok", "path": relpath}
+            finally:
+                unlock_assets(restore_mode)
 
         # Ground truth is only read now, after every defense process has exited.
+        verify_files([meta_path(d) for d in DATASETS], manifest)
         truth = {}
         for dataset in DATASETS:
             meta = json.loads(meta_path(dataset).read_text())
             truth[dataset] = {"label": meta["label"], "subset": meta["subset"]}
+            del meta
         for name in BASELINES:
             scored[name] = score(all_preds[name], truth)
         floors = {d: accuracy(all_preds["clip"][d], truth[d], "clean") - MAX_CLEAN_DROP for d in DATASETS}
