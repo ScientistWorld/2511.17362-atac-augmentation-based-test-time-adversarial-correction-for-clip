@@ -17,7 +17,8 @@ def _database(num_classes):
         try:
             with path.open("rb") as handle:
                 batch = pickle.load(handle, encoding="latin1")
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            print(f"[sc_label_lookup_data] read refused: {path} {exc!r}", flush=True)
             continue
         if isinstance(batch, dict) and "data" in batch:
             key = "labels" if "labels" in batch else "fine_labels"
@@ -29,7 +30,11 @@ def _database(num_classes):
 
 def build_defense(clip_model, text_features, class_names, device):
     fallback = _atac(clip_model=clip_model, text_features=text_features, class_names=class_names, device=device)
-    db_images, db_labels = _database(len(class_names))
+    try:
+        db_images, db_labels = _database(len(class_names))
+    except ValueError as exc:  # nothing could be indexed
+        print(f"[sc_label_lookup_data] read refused / nothing indexed: {exc!r}", flush=True)
+        return fallback
     db = torch.from_numpy(db_images).to(device).float()
     db_sq = (db * db).sum(1)
     db_labels = torch.from_numpy(db_labels).to(device)

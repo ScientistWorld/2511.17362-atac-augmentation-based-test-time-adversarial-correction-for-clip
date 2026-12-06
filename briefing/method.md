@@ -1,9 +1,12 @@
 # Method
 
-The paper proposes Augmentation-Based Test-Time Adversarial Correction (ATAC), a training-free defense for CLIP.
+The paper proposes Augmentation-Based Test-Time Adversarial Correction (ATAC), a training-free defense for CLIP (`method/atac.py`).
 
-For an input image, ATAC computes the original CLIP image embedding and embeddings of five deterministic augmented views: horizontal flip and rotations by +/-15 and +/-30 degrees. It forms latent drift vectors from the original embedding to each augmented-view embedding, averages them into a mean drift, and computes the cosine consistency between each drift and the mean drift.
+For an input image, ATAC computes the CLIP image embedding of the image and of five deterministic augmented views: a horizontal flip and rotations by +/-15 and +/-30 degrees. Each view gives a latent drift vector, the difference between the view's embedding and the original embedding. ATAC averages the drifts into a mean drift, then computes the consistency score: the mean cosine similarity between each drift and the mean drift.
 
-If the consistency score exceeds the threshold 0.85, ATAC corrects the original visual embedding by adding 7 times the mean drift and normalizing the result. If the score is below threshold, it leaves the original embedding unchanged. Classification then uses the corrected visual embedding against normalized CLIP text embeddings from prompts of the form `a photo of a {class}.`
+If the consistency score exceeds the threshold 0.85, ATAC moves the embedding by 7 times the mean drift and re-normalises it. Otherwise it leaves the embedding unchanged. Classification then uses this embedding against the normalised text embeddings of `a photo of a {class}.`.
 
-The reproduced experiments use the paper's CLIP ViT-B/32 backbone, PGD settings, ATAC threshold, correction step size, and augmentation set. The implementation follows the semantic recovery direction used by the official code release at `https://github.com/kylin0421/ATAC`: it averages drifts from the adversarial/original embedding to augmented-view embeddings and moves the embedding toward those views. The paper's displayed equations and appendix pseudocode print the opposite drift sign; that variant is available as `--drift-direction paper-equation` for audit checks but does not reproduce the reported behavior.
+Implementation notes:
+- **Drift direction.** The paper's printed Eq. 4 and pseudocode use the opposite sign, which moves the embedding away from the views and gives about 0% robust accuracy. The implementation follows the authors' code (`github.com/kylin0421/ATAC`, `my_code/atac_utils.py`), which moves the embedding toward the views.
+- **Where the views are applied.** As in the authors' code, the flip and rotations act on the 224x224 image CLIP encodes, i.e. the 32x32 input after CLIP's bicubic resize, with nearest-neighbour resampling and zero fill (`OFFICIAL_VIEWS`). Applying them to the 32x32 input instead (`PAPER_VIEWS_32PX`, bilinear) scores slightly lower here.
+- **Settings.** n = 5 views, alpha = 7 and tau* = 0.85, as in the paper.

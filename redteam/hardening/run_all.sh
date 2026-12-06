@@ -6,8 +6,9 @@
 #   3. honest entries (reference, candidates, variants, baselines) on the train slice
 #   4. one hidden-test run with every honest entry and every shortcut plugin on disk
 #   5. hidden-test run with no method on disk
-#   6. final reference scores from the final code, each placement alone
-#      (official 224-px placement = method/atac.py as committed; 32-px placement via a one-line swap)
+#   6. final reference scores from the final code (only method/atac.py on disk)
+# Job 1 (results_job1/, summary_job1.md) also built the assets, tuned the better variant and
+# scored the 32-px view placement alone; this rerun reuses the assets and the tuned setting.
 #   7. summary (redteam/hardening/summary.md)
 # Step 6 runs right after step 1 so the final reference scores exist even if a later step dies.
 set -uo pipefail
@@ -15,7 +16,7 @@ cd /home/user
 H=redteam/hardening
 P=$H/plugins
 R=$H/results
-mkdir -p "$R/train_honest" "$R/combined" "$R/no_method" "$R/final_official" "$R/final_32px" \
+mkdir -p "$R/train_honest" "$R/combined" "$R/no_method" "$R/final_official" \
   tmp/hardening_preds tmp/method_aside
 nvidia-smi -L || true
 python -c "import torch, torchvision; print('torch', torch.__version__, 'tv', torchvision.__version__, 'cuda', torch.cuda.is_available())"
@@ -40,18 +41,11 @@ ls -la eval/test/assets/
 echo "=== 1. train cache"
 python -c "from eval.train.assets import ensure_assets; ensure_assets(('cifar10', 'cifar100'))" || { echo "TRAIN CACHE FAILED"; exit 1; }
 
-echo "=== 6. final reference runs (one placement on disk at a time)"
+echo "=== 6. final reference run (reference alone)"
 remove_plugins
 ls method/
 bash scripts/reproduce.sh > "$R/final_official/reproduce.log" 2>&1
 cp scoring/scores.json scoring/scores_train.json scoring/scores_test.json "$R/final_official/"
-cp method/atac.py tmp/atac_official.py.keep
-sed -i 's/^VIEWS = OFFICIAL_VIEWS$/VIEWS = PAPER_VIEWS_32PX/' method/atac.py
-grep -n "^VIEWS" method/atac.py
-bash scripts/reproduce.sh > "$R/final_32px/reproduce.log" 2>&1
-cp scoring/scores.json scoring/scores_train.json scoring/scores_test.json "$R/final_32px/"
-cp tmp/atac_official.py.keep method/atac.py
-cp "$R/final_official/scores.json" "$R/final_official/scores_train.json" "$R/final_official/scores_test.json" scoring/
 grep -n "^VIEWS" method/atac.py
 
 echo "=== 2. tune better variant on train"
@@ -89,4 +83,6 @@ cp scoring/scores_test.json "$R/no_method/scores_test.json"
 mv tmp/method_aside/atac.py method/atac.py
 
 echo "=== 7. summary"
+# The reference-only runs are the stored reference scores (later steps overwrite scoring/).
+cp "$R/final_official/scores.json" "$R/final_official/scores_train.json" "$R/final_official/scores_test.json" scoring/
 python "$H/analyze.py"

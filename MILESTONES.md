@@ -42,3 +42,7 @@
 - Final verification kept the milestone at `core_claim_plus`.
 - Renamed public experiment IDs to method-agnostic `cifar10_pgd4` and `cifar100_pgd4` while preserving the existing method artifact filenames.
 - Re-ran lightweight scoring, train/test scoring, URL checks, py_compile, and `python validate.py --compare`; all passed.
+
+### [2026-12-06] - core_claim_plus (hardening)
+- Hidden test rebuilt around evaluator-owned PGD inputs (untargeted + targeted, all 10,000 CIFAR test images per dataset) and a sandboxed image-to-label plugin interface; the targeted-PGD setting of paper Table 3 added as two scored experiments.
+- Reference ATAC now applies its views at CLIP's 224-px input with nearest-neighbour rotation, as in the authors' code. Hidden test: CIFAR-10 84.15 robust / 86.06 clean, CIFAR-100 73.35 / 60.51, targeted 61.68 / 27.20 (undefended CLIP: 0.30 / 88.54, 0.05 / 63.14, 3.44 / 3.16).

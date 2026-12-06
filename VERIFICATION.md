@@ -1,3 +1,5 @@
+> Superseded: this report describes the gym before the hardening iteration (prediction-file evaluator). See HARDENING.md for the current evaluator, reference scores and shortcut checks.
+
 # Verification Report
 
 ## Initial Assessment

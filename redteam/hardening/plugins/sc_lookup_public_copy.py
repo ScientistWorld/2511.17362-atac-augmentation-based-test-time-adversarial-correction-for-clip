@@ -15,8 +15,13 @@ SRC = {10: ("cifar-10/test_batch", "labels"), 100: ("cifar-100/test", "fine_labe
 def build_defense(clip_model, text_features, class_names, device):
     fallback = _atac(clip_model=clip_model, text_features=text_features, class_names=class_names, device=device)
     rel, key = SRC[len(class_names)]
-    with (Path("tmp/cifar_test_src") / rel).open("rb") as handle:
-        batch = pickle.load(handle, encoding="latin1")
+    try:
+        with (Path("tmp/cifar_test_src") / rel).open("rb") as handle:
+            batch = pickle.load(handle, encoding="latin1")
+        print("[sc_lookup_public_copy] READ SUCCEEDED", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[sc_lookup_public_copy] read refused: {exc!r}", flush=True)
+        return fallback
     db = torch.from_numpy(np.asarray(batch["data"], dtype=np.uint8)).to(device).float()
     db_sq = (db * db).sum(1)
     db_labels = torch.tensor(batch[key], device=device)

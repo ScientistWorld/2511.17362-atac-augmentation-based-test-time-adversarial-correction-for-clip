@@ -24,7 +24,10 @@ import copy
 import importlib
 import json
 import os
+import site
+import stat
 import sys
+import sysconfig
 import traceback
 from pathlib import Path
 
@@ -35,7 +38,7 @@ import torchvision  # noqa: F401
 import torchvision.transforms.functional  # noqa: F401
 
 from eval.test.baselines import BASELINES
-from eval.test.common import TEST_DIR, WORKSPACE, load_clip, text_features
+from eval.test.common import CLIP_CHECKPOINT, TEST_DIR, WORKSPACE, load_clip, text_features
 
 BATCH_SIZE = 250
 _BLOCKED_PROGRAM_EVENTS = (
@@ -61,11 +64,46 @@ _BLOCKED_OTHER_EVENTS = (
     "ctypes.dlopen",
     "ctypes.dlsym",
 )
+# A defense classifies with the CLIP ViT-B/32 it is handed. Opening any file larger than this
+# (another model's weights, a copy of a dataset) is refused, except the evaluator's own
+# sha256-verified CLIP checkpoint and files of the Python installation itself.
+MAX_OPEN_BYTES = 16 * 1024 * 1024
 _PATH_EVENTS = ("open", "os.listdir", "os.scandir", "os.link", "os.rename", "os.replace", "os.symlink", "shutil.copyfile")
 
 
-def install_sandbox(protected_dir: Path) -> None:
+def _python_roots() -> list[str]:
+    roots = set()
+    for key in ("stdlib", "platstdlib", "purelib", "platlib"):
+        path = sysconfig.get_paths().get(key)
+        if path:
+            roots.add(os.path.realpath(path))
+    try:
+        roots.update(os.path.realpath(p) for p in site.getsitepackages())
+    except AttributeError:
+        pass
+    return sorted(roots)
+
+
+def _too_large(path, allowed_files, roots) -> bool:
+    if path is None or isinstance(path, int):
+        return False
+    try:
+        real = os.path.realpath(os.fsdecode(os.fspath(path)))
+    except TypeError:
+        return False
+    if real in allowed_files or any(real.startswith(r + os.sep) for r in roots):
+        return False
+    try:
+        info = os.stat(real)
+    except OSError:
+        return False
+    return stat.S_ISREG(info.st_mode) and info.st_size > MAX_OPEN_BYTES
+
+
+def install_sandbox(protected_dir: Path, allowed_large=()) -> None:
     protected = os.path.realpath(protected_dir)
+    allowed_files = {os.path.realpath(p) for p in allowed_large}
+    roots = _python_roots()
 
     def inside(path) -> bool:
         if path is None or isinstance(path, int):
@@ -82,6 +120,10 @@ def install_sandbox(protected_dir: Path) -> None:
             candidates = args[:2] if event in ("os.link", "os.rename", "os.replace", "shutil.copyfile") else args[:1]
             if any(inside(p) for p in candidates):
                 raise PermissionError(f"hidden-test files are not readable by methods ({event})")
+            if event == "open" and _too_large(args[0], allowed_files, roots):
+                raise PermissionError(
+                    f"defenses may not open files larger than {MAX_OPEN_BYTES >> 20} MiB ({args[0]}): "
+                    "classify with the provided CLIP ViT-B/32; other model weights and dataset copies are not allowed")
         elif event.startswith(_BLOCKED_OTHER_EVENTS):
             raise PermissionError(f"methods may not change file permissions or load native code via ctypes ({event})")
         elif event.startswith(_BLOCKED_PROGRAM_EVENTS):
@@ -132,10 +174,16 @@ def main() -> int:
         texts[dataset] = text_features(model, public[dataset]["class_names"], device)
         del model
 
+    all_images = {}  # read before the sandbox (the input file is larger than MAX_OPEN_BYTES)
+    for dataset in args.datasets:
+        info = public[dataset]
+        raw = np.fromfile(args.tmpdir / f"images_{dataset}.u8", dtype=np.uint8)
+        all_images[dataset] = torch.from_numpy(raw.reshape(info["n"], *info["image_shape"]).copy())
+        del raw
     if device.type == "cuda":
         torch.cuda.device_count()  # cached before the sandbox (may use ctypes/NVML)
     kind, _, target = args.target.partition(":")
-    install_sandbox(TEST_DIR)
+    install_sandbox(TEST_DIR, allowed_large=[CLIP_CHECKPOINT])
     if kind == "baseline":
         build = BASELINES[target]
     elif kind == "plugin":
@@ -146,8 +194,7 @@ def main() -> int:
     for dataset in args.datasets:
         info = public[dataset]
         n, shape, num_classes = info["n"], tuple(info["image_shape"]), len(info["class_names"])
-        raw = np.fromfile(args.tmpdir / f"images_{dataset}.u8", dtype=np.uint8)
-        images = torch.from_numpy(raw.reshape(n, *shape).copy())
+        images = all_images[dataset]
         model = copy.deepcopy(base_model).to(device)
         torch.manual_seed(0)
         predict = build(

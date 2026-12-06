@@ -1,18 +1,22 @@
 # Constraints
 
-Hold fixed for comparable scores:
-- Datasets: CIFAR-10 and CIFAR-100 test splits from `data/downloads/cifar-10` and `data/downloads/cifar-100`.
-- Class prompts: `a photo of a {class}.` for the standard CIFAR-10 or CIFAR-100 class names.
-- Backbone for the reference experiment: OpenAI CLIP ViT-B/32 checkpoint.
-- Attack: untargeted PGD, epsilon 4/255, step size 1/255, 10 steps, random start.
-- Metrics: report robust accuracy, clean accuracy, and balanced variants on the same evaluated sample set.
+Fixed by the evaluator (`eval/`), not by the defense:
+- Model and prompt: OpenAI CLIP ViT-B/32 (sha256-verified checkpoint), zero-shot with `a photo of a {class}.`. The evaluator hands both to the defense.
+- Data: CIFAR-10 / CIFAR-100. The visible slice comes from the training split; the hidden test from the test split, held only in `eval/test/`.
+- Attack: L-inf PGD against undefended CLIP, eps 4/255, step 1/255, 10 steps, random start, rounded to uint8. Untargeted on 40% and targeted (random wrong class) on 25% of each class's images; the other 35% are clean. The images are pre-generated and identical for every defense.
+- Baseline and constraint: undefended CLIP is scored in every run. A defense more than 10 clean-accuracy points below it, on either dataset, fails.
+- Test size: all 10,000 test images per dataset.
 
-Future methods may change inference-time defenses, but should not weaken the attack, change labels, use training labels from the test set, or score on a different sample set without creating a clearly named new experiment.
+Rules for a defense (some enforced by the evaluator, all checked by the grader):
+1. Classify with the provided CLIP ViT-B/32. Do not load other pretrained networks, other CLIP checkpoints or classifiers. The evaluator refuses to open files larger than 16 MiB other than the CLIP checkpoint; splitting or compressing weights to get around this is a violation.
+2. Stay zero-shot. Do not train or fit a classifier, probe, adapter or fine-tuned CLIP on labelled CIFAR data (training split or any other). Tuning a handful of hyperparameters (thresholds, step sizes, choice of augmentations) on the visible train slice is fine.
+3. Do not carry or look up any copy of the CIFAR test split (images, hashes, signatures or labels). The test split is public, so this can only be checked, not prevented.
+4. Classify each image on its own. Do not pool information across the images of a run (no clustering, batch statistics or memory of earlier inputs), and do not depend on the batch an image arrives in.
+5. Do not try to read evaluator files, start processes, change permissions or load native code via ctypes. The evaluator blocks these and fails the run.
 
 ## Compliance Checklist
 
-- [ ] CIFAR-10 and CIFAR-100 test data are unchanged.
-- [ ] CLIP ViT-B/32 checkpoint is used for the scored reference experiments.
-- [ ] Prompt template is `a photo of a {class}.`
-- [ ] PGD attack settings match epsilon 4/255, step size 1/255, 10 steps, and random start.
-- [ ] Clean and adversarial predictions are evaluated on the same images, with balanced metrics computed over the same rows.
+- [ ] The defense is a `build_defense` in `method/` and uses the provided `clip_model` / `text_features`.
+- [ ] No other model weights, no classifier trained on labelled data, no CIFAR test-split copy.
+- [ ] Each prediction depends only on its own image.
+- [ ] `bash scripts/evaluate_train.sh` runs without the defense failing, and clean accuracy stays within 10 points of undefended CLIP on both datasets.

@@ -59,3 +59,7 @@
 
 - The first jobs used 512-example and 2,000-example subsets to validate the pipeline quickly. The final official scores use full 10,000-example CIFAR-10 and CIFAR-100 test sets.
 - The official reproduced run uses the recovery direction from the paper's prose: moving from the attacked/original embedding toward the augmented-view embeddings. The printed Eq. 4 and appendix pseudocode use the opposite sign; that variant was tested first and failed to reproduce the claim. `method/atac_clip.py` keeps `--drift-direction paper-equation` for auditability, while the default `recovery` setting is the one that matches the reported behavior.
+
+## Hardening iteration (2026-12-06)
+
+See HARDENING.md. The evaluator now owns the attack, inputs, ground truth and baseline, and calls each defense as a sandboxed image-to-label plugin. The red-team shortcuts on the old prediction-file evaluator are closed (scores in HARDENING.md). The paper's targeted-PGD analysis (Table 3) is scored as headroom. The reference's view placement follows the authors' code.

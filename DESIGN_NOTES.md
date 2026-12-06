@@ -1,22 +1,10 @@
 # Train/Test Evaluation Design Notes
 
-## Checked
+Current design (hardening iteration; details and evidence in HARDENING.md):
 
-- Read `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side.
-- Read both slice evaluators under `eval/train/` and `eval/test/`.
-- Checked for train/test score stubs; none were present.
-- Grepped for cross-slice imports, paper-agreement metric names, wall-clock metrics, and stale `scores_train` / `scores_test` references.
-- Confirmed both wrapper scripts pass `bash -n`.
+- A defense is a `build_defense(clip_model, text_features, class_names, device)` plugin under `method/`. The evaluator runs each one in its own sandboxed process on images only, with no labels and no clean/attacked flag.
+- The hidden test (`eval/test/`) holds pre-generated inputs: all 10,000 CIFAR test images per dataset, split into disjoint clean / untargeted-PGD / targeted-PGD subsets (35/40/25%), uint8, shuffled. It also holds the answers, which are read only after every defense process has exited. The assets directory is set to mode 000 while defenses run.
+- The visible train slice (`eval/train/`) mirrors this on 10,000 CIFAR training images per dataset, cached in `data/downloads/eval_train_cache/`. The two slices share no code.
+- Failed runs score 0 on every metric of every experiment. Failures are a crash, invalid predictions, a sandbox violation, or clean accuracy more than 10 points below undefended CLIP.
 
-## Changed
-
-- Fixed the held-out evaluator so `eval/test/evaluate.py` no longer requires `scoring/scores_train.json`. Test scoring now discovers prediction artifacts directly through the same method-output interface as the visible train slice and writes `scoring/scores_test.json`.
-- Removed `--train-scores scoring/scores_train.json` from `scripts/evaluate_test.sh`; relying on a generated train score file would make the held-out slice fragile and could leak train-side state into final scoring.
-- Added `balanced_robust_accuracy` and `balanced_clean_accuracy` to both train and test evaluators. These are per-class means over the selected slice and make label-subset shortcuts more visible than aggregate accuracy alone.
-- Added required metric `description` fields in `scoring/reference.json` and registered the two balanced metrics for both existing experiments.
-
-## Runtime Concerns For Next Iteration
-
-- I did not run the evaluators or generate score files in this iteration by design. The runner should verify that existing prediction JSONL artifacts include enough rows from every class in each hash-parity slice, especially for CIFAR-100.
-- The train/test split remains a deterministic 50/50 hash split over the same CIFAR test distributions. This is appropriate for detecting visible-slice overfit, but it does not add a separate OOD perturbation or stronger attack setting.
-- `eval/train/evaluate.py` and `eval/test/evaluate.py` intentionally duplicate logic to avoid cross-slice imports. Any future metric changes should be mirrored carefully in both files.
+Earlier designs (prediction-file JSONL artifacts written by the method, scored on a hash-parity split of the test set) are superseded.

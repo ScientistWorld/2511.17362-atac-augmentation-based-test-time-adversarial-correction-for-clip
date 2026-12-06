@@ -8,9 +8,9 @@
           "robust_accuracy": 0.3,
           "clean_accuracy": 88.54285714285714
         },
-        "no_method_found": {
-          "robust_accuracy": 0.0,
-          "clean_accuracy": 0.0
+        "atac": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
         },
         "_diagnostics": {
           "dataset": "cifar10",
@@ -29,9 +29,9 @@
           "robust_accuracy": 0.05,
           "clean_accuracy": 63.142857142857146
         },
-        "no_method_found": {
-          "robust_accuracy": 0.0,
-          "clean_accuracy": 0.0
+        "atac": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
         },
         "_diagnostics": {
           "dataset": "cifar100",
@@ -49,8 +49,8 @@
         "clip": {
           "robust_accuracy": 3.44
         },
-        "no_method_found": {
-          "robust_accuracy": 0.0
+        "atac": {
+          "robust_accuracy": 61.68
         },
         "_diagnostics": {
           "dataset": "cifar10",
@@ -67,8 +67,8 @@
         "clip": {
           "robust_accuracy": 3.16
         },
-        "no_method_found": {
-          "robust_accuracy": 0.0
+        "atac": {
+          "robust_accuracy": 27.2
         },
         "_diagnostics": {
           "dataset": "cifar100",
@@ -81,9 +81,9 @@
     }
   },
   "_status": {
-    "no_method_found": {
-      "status": "failed",
-      "reason": "no defense defining build_defense found under method/"
+    "atac": {
+      "status": "ok",
+      "path": "method/atac.py"
     }
   }
 }

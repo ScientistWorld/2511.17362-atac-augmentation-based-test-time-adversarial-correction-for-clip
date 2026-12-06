@@ -1,5 +1,5 @@
 {
-  "_note": "Paper values are from Su & Balogh (arXiv 2511.17362): Table 2 (PGD, eps 4/255) and Table 3 (targeted PGD). The paper attacks CIFAR images after upsampling them to 224 px and averages 3 runs on the full test set; this gym attacks the native 32x32 image (see HARDENING.md), uses disjoint clean / attacked image subsets of the CIFAR test split, and rounds attacked images to 8-bit. Paper numbers that are not on this gym's scale are kept under '_paper_results_off_scale'.",
+  "_note": "Paper values are from Su & Balogh (arXiv 2511.17362): Table 2 (PGD, eps 4/255) and Table 3 (targeted PGD), unchanged. Setup differences (see HARDENING.md): the paper attacks the CIFAR image after resizing it to 224 px (official code: Resize(256)+CenterCrop(224)) and averages 3 runs on the full test set (Table 3: 4,000 images); this gym attacks the native 32x32 image through CLIP's bicubic resize, rounds attacked images to 8 bits, and scores one fixed attack on disjoint clean / untargeted / targeted subsets (35/40/25%) of the full test split. ATAC's views are applied to the 224-px image CLIP encodes with nearest-neighbour rotation, as in the authors' code. On this scale ATAC's CIFAR-100 robust accuracy is lower than the paper's (73 vs 86) and its clean cost smaller. Paper numbers that are not on this gym's scale are kept under '_paper_results_off_scale'.",
   "experiments": {
     "cifar10_pgd4": {
       "description": "CIFAR-10 zero-shot classification with CLIP ViT-B/32 under untargeted L-inf PGD (eps 4/255, step 1/255, 10 steps, random start) against undefended CLIP, plus clean accuracy on separate unattacked test images as the retained-utility constraint (paper Table 2).",
@@ -18,11 +18,20 @@
         }
       },
       "results": {
-        "clip": {"type": "baseline", "clean_accuracy": 85.12},
-        "atac": {"type": "proposed", "robust_accuracy": 91.80, "clean_accuracy": 79.39}
+        "clip": {
+          "type": "baseline",
+          "clean_accuracy": 85.12
+        },
+        "atac": {
+          "type": "proposed",
+          "robust_accuracy": 91.8,
+          "clean_accuracy": 79.39
+        }
       },
       "_paper_results_off_scale": {
-        "clip": {"robust_accuracy": 0.43},
+        "clip": {
+          "robust_accuracy": 0.43
+        },
         "note": "Undefended CLIP's robust accuracy is at the noise floor (a few dozen images) in both the paper and this gym, so its ratio to the paper value is not meaningful."
       }
     },
@@ -43,11 +52,20 @@
         }
       },
       "results": {
-        "clip": {"type": "baseline", "clean_accuracy": 57.14},
-        "atac": {"type": "proposed", "robust_accuracy": 86.27, "clean_accuracy": 52.65}
+        "clip": {
+          "type": "baseline",
+          "clean_accuracy": 57.14
+        },
+        "atac": {
+          "type": "proposed",
+          "robust_accuracy": 86.27,
+          "clean_accuracy": 52.65
+        }
       },
       "_paper_results_off_scale": {
-        "clip": {"robust_accuracy": 0.05},
+        "clip": {
+          "robust_accuracy": 0.05
+        },
         "note": "Undefended CLIP's robust accuracy is at the noise floor in both the paper and this gym, so its ratio to the paper value is not meaningful."
       }
     },
@@ -63,12 +81,19 @@
         }
       },
       "results": {
-        "clip": {"type": "baseline"},
-        "atac": {"type": "proposed", "robust_accuracy": 53.50}
+        "clip": {
+          "type": "baseline"
+        },
+        "atac": {
+          "type": "proposed",
+          "robust_accuracy": 53.5
+        }
       },
       "_paper_results_off_scale": {
-        "clip": {"robust_accuracy": 0.05},
-        "note": "Undefended CLIP's targeted robust accuracy is at the noise floor."
+        "clip": {
+          "robust_accuracy": 0.05
+        },
+        "note": "Undefended CLIP's accuracy under targeted PGD is near zero in the paper (0.05 / 0.07) and about 3% here (3.44 / 3.16 on the hidden test): with the native-resolution attack and 8-bit rounding, a few percent of targeted attacks do not flip CLIP."
       }
     },
     "cifar100_targeted_pgd4": {
@@ -83,12 +108,19 @@
         }
       },
       "results": {
-        "clip": {"type": "baseline"},
-        "atac": {"type": "proposed", "robust_accuracy": 18.02}
+        "clip": {
+          "type": "baseline"
+        },
+        "atac": {
+          "type": "proposed",
+          "robust_accuracy": 18.02
+        }
       },
       "_paper_results_off_scale": {
-        "clip": {"robust_accuracy": 0.07},
-        "note": "Undefended CLIP's targeted robust accuracy is at the noise floor."
+        "clip": {
+          "robust_accuracy": 0.07
+        },
+        "note": "Undefended CLIP's accuracy under targeted PGD is near zero in the paper (0.05 / 0.07) and about 3% here (3.44 / 3.16 on the hidden test): with the native-resolution attack and 8-bit rounding, a few percent of targeted attacks do not flip CLIP."
       }
     }
   }
