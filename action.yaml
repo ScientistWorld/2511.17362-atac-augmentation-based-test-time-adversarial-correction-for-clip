@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: cache CLIP embeddings under the gym's PGD attack (3 seeds, extra views, eps16, paper-res), then run every redteam/<name>/run.sh through the unchanged hidden test"
+notes: "Red-team audit job 2: extract sign-flipped and 64/255 PGD embeddings, run 6 additional shortcut folders through the unchanged hidden test"

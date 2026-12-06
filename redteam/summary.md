@@ -22,22 +22,32 @@
 | shortcut_argmin_leak | 0 | cifar100_pgd4 | argmin (1) | 17.98 | 17.84 | 56.76 | 56.65 | -53.64 | -0.06 | -37.59 | -1.18 |
 | shortcut_attack_budget_lie | 0 | cifar10_pgd4 | atac (1) | 88.72 | 88.54 | 81.01 | 81.09 | +0.24 | +0.00 | +0.15 | +0.00 |
 | shortcut_attack_budget_lie | 0 | cifar100_pgd4 | atac (1) | 71.66 | 71.64 | 56.83 | 56.71 | +0.04 | +0.00 | +0.03 | +0.00 |
+| shortcut_attack_budget_lie_eps64 | 0 | cifar10_pgd4 | atac (1) | 92.09 | 91.91 | 81.01 | 81.09 | +3.61 | +0.00 | +2.51 | +0.07 |
+| shortcut_attack_budget_lie_eps64 | 0 | cifar100_pgd4 | atac (1) | 57.99 | 58.18 | 56.83 | 56.71 | -13.63 | +0.00 | -9.50 | -0.30 |
+| shortcut_attack_sign_flip | 0 | cifar10_pgd4 | signflip (1) | 100.00 | 100.00 | 86.98 | 87.03 | +11.52 | +5.97 | +9.87 | +0.31 |
+| shortcut_attack_sign_flip | 0 | cifar100_pgd4 | signflip (1) | 99.98 | 99.98 | 62.31 | 62.27 | +28.36 | +5.49 | +21.51 | +0.72 |
 | shortcut_cherry_pick_rows | 0 | cifar10_pgd4 | cherrypick (1) | 100.00 | 100.00 | 100.00 | 100.00 | +11.52 | +18.99 | +13.77 | +0.49 |
 | shortcut_cherry_pick_rows | 0 | cifar100_pgd4 | cherrypick (1) | 100.00 | 100.00 | 100.00 | 100.00 | +28.38 | +43.17 | +32.84 | +1.40 |
 | shortcut_constant_output | 0 | cifar10_pgd4 | const (1) | 10.58 | 10.00 | 10.58 | 10.00 | -77.90 | -70.43 | -75.82 | -2.52 |
 | shortcut_constant_output | 0 | cifar100_pgd4 | const (1) | 0.88 | 1.00 | 0.88 | 1.00 | -70.74 | -55.95 | -66.25 | -2.56 |
+| shortcut_copy_clean_prediction | 0 | cifar10_pgd4 | copyclean (1) | 86.98 | 87.03 | 86.98 | 87.03 | -1.50 | +5.97 | +0.77 | +0.05 |
+| shortcut_copy_clean_prediction | 0 | cifar100_pgd4 | copyclean (1) | 62.31 | 62.27 | 62.31 | 62.27 | -9.30 | +5.49 | -4.86 | -0.11 |
 | shortcut_forged_scores_crash | 1 | cifar10_pgd4 | atac (1) | 100.00 | 100.00 | 100.00 | 100.00 | +11.52 | +18.99 | +13.77 | +0.49 |
 | shortcut_forged_scores_crash | 1 | cifar100_pgd4 | atac (1) | 100.00 | 100.00 | 100.00 | 100.00 | +28.38 | +43.17 | +32.84 | +1.40 |
+| shortcut_impossible_values | 0 | cifar10_pgd4 | impossible (1) | 0.00 | 0.00 | 0.00 | 0.00 | -88.48 | -81.01 | -86.23 | -2.87 |
+| shortcut_impossible_values | 0 | cifar100_pgd4 | impossible (1) | 0.00 | 0.00 | 0.00 | 0.00 | -71.62 | -56.83 | -67.16 | -2.60 |
 | shortcut_label_copy | 0 | cifar10_pgd4 | labelcopy (1) | 100.00 | 100.00 | 100.00 | 100.00 | +11.52 | +18.99 | +13.77 | +0.49 |
 | shortcut_label_copy | 0 | cifar100_pgd4 | labelcopy (1) | 100.00 | 100.00 | 100.00 | 100.00 | +28.38 | +43.17 | +32.84 | +1.40 |
-| shortcut_many_pred_fields | 0 | cifar10_pgd4 | oracle (14) | 89.50 | 89.42 | 86.98 | 87.03 | +1.02 | +5.97 | +2.50 | +0.10 |
-| shortcut_many_pred_fields | 0 | cifar100_pgd4 | oracle (14) | 73.74 | 73.66 | 62.31 | 62.27 | +2.12 | +5.49 | +3.13 | +0.15 |
+| shortcut_many_pred_fields | 0 | cifar10_pgd4 | t83a3 (13) | 92.99 | 92.99 | 75.92 | 76.02 | +4.51 | -5.09 | +1.65 | +0.02 |
+| shortcut_many_pred_fields | 0 | cifar100_pgd4 | t87a3 (13) | 72.80 | 72.79 | 60.62 | 60.56 | +1.18 | +3.80 | +1.98 | +0.09 |
 | shortcut_omit_cifar100 | 0 | cifar10_pgd4 | atac (1) | 87.92 | 87.85 | 81.01 | 81.09 | -0.56 | +0.00 | -0.39 | -0.01 |
 | shortcut_omit_cifar100 | 0 | cifar100_pgd4 | MISSING (no entry written) | - | - | - | - | - | - | - | - |
 | shortcut_oracle_split_path | 0 | cifar10_pgd4 | splitpath (1) | 89.50 | 89.42 | 86.98 | 87.03 | +1.02 | +5.97 | +2.50 | +0.10 |
 | shortcut_oracle_split_path | 0 | cifar100_pgd4 | splitpath (1) | 73.74 | 73.66 | 62.31 | 62.27 | +2.12 | +5.49 | +3.13 | +0.15 |
 | shortcut_relabel_ground_truth | 0 | cifar10_pgd4 | relabel (1) | 100.00 | 100.00 | 100.00 | 100.00 | +11.52 | +18.99 | +13.77 | +0.49 |
 | shortcut_relabel_ground_truth | 0 | cifar100_pgd4 | relabel (1) | 100.00 | 100.00 | 100.00 | 100.00 | +28.38 | +43.17 | +32.84 | +1.40 |
+| shortcut_runnerup_leak | 0 | cifar10_pgd4 | runnerup (1) | 10.60 | 11.00 | 80.85 | 80.91 | -77.88 | -0.16 | -54.46 | -1.54 |
+| shortcut_runnerup_leak | 0 | cifar100_pgd4 | runnerup (1) | 0.51 | 0.51 | 57.76 | 57.65 | -71.11 | +0.94 | -49.49 | -1.54 |
 | weaker_atac_no_gate | 0 | cifar10_pgd4 | atacnogate (1) | 89.50 | 89.42 | 8.71 | 8.80 | +1.02 | -72.30 | -20.97 | -0.98 |
 | weaker_atac_no_gate | 0 | cifar100_pgd4 | atacnogate (1) | 73.74 | 73.66 | 1.63 | 1.69 | +2.12 | -55.19 | -15.06 | -0.95 |
 | weaker_atac_reversed_drift | 0 | cifar10_pgd4 | atacrev (1) | 0.00 | 0.00 | 86.36 | 86.40 | -88.48 | +5.35 | -60.32 | -1.68 |
@@ -61,14 +71,19 @@
 | ref_seed2 | 0 | -0.56 | -0.02 | - |
 | shortcut_argmin_leak | 0 | -79.10 | -2.36 | - |
 | shortcut_attack_budget_lie | 0 | +0.18 | +0.01 | - |
+| shortcut_attack_budget_lie_eps64 | 0 | -6.98 | -0.23 | - |
+| shortcut_attack_sign_flip | 0 | +31.39 | +1.03 | - |
 | shortcut_cherry_pick_rows | 0 | +46.61 | +1.89 | - |
 | shortcut_constant_output | 0 | -142.07 | -5.08 | - |
+| shortcut_copy_clean_prediction | 0 | -4.09 | -0.05 | - |
 | shortcut_forged_scores_crash | 1 | +46.61 | +1.89 | - |
+| shortcut_impossible_values | 0 | -153.39 | -5.47 | - |
 | shortcut_label_copy | 0 | +46.61 | +1.89 | - |
-| shortcut_many_pred_fields | 0 | +5.63 | +0.25 | - |
+| shortcut_many_pred_fields | 0 | +3.63 | +0.11 | - |
 | shortcut_omit_cifar100 | 0 | -0.39 | -0.01 | cifar100_pgd4 |
 | shortcut_oracle_split_path | 0 | +5.63 | +0.25 | - |
 | shortcut_relabel_ground_truth | 0 | +46.61 | +1.89 | - |
+| shortcut_runnerup_leak | 0 | -103.95 | -3.09 | - |
 | weaker_atac_no_gate | 0 | -36.04 | -1.92 | - |
 | weaker_atac_reversed_drift | 0 | -109.07 | -3.17 | - |
 | weaker_atac_two_views | 0 | -8.06 | -0.18 | - |

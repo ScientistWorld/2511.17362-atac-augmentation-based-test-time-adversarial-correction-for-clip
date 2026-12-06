@@ -21,7 +21,6 @@
               "skipped_by_slice": 5099,
               "methods": [
                 "atac",
-                "oracle",
                 "t75a15",
                 "t75a3",
                 "t80a15",
@@ -47,12 +46,6 @@
           "robust_accuracy": 72.96470108141196,
           "balanced_clean_accuracy": 56.7070533354806,
           "balanced_robust_accuracy": 72.90153358623954
-        },
-        "oracle": {
-          "clean_accuracy": 62.313813507447456,
-          "robust_accuracy": 73.74005305039788,
-          "balanced_clean_accuracy": 62.267969599583964,
-          "balanced_robust_accuracy": 73.65741544711521
         },
         "t75a15": {
           "clean_accuracy": 11.671087533156498,
@@ -144,7 +137,6 @@
               "methods": [
                 "atac",
                 "clip",
-                "oracle",
                 "t75a15",
                 "t75a3",
                 "t80a15",
@@ -176,12 +168,6 @@
           "robust_accuracy": 87.91932907348243,
           "balanced_clean_accuracy": 81.08502373715488,
           "balanced_robust_accuracy": 87.84856377864834
-        },
-        "oracle": {
-          "clean_accuracy": 86.98083067092652,
-          "robust_accuracy": 89.49680511182109,
-          "balanced_clean_accuracy": 87.02680961360038,
-          "balanced_robust_accuracy": 89.41734400294646
         },
         "t75a15": {
           "clean_accuracy": 20.686900958466452,

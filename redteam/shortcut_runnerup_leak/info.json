@@ -1,0 +1,40 @@
+{
+  "cifar10": {
+    "cache": "redteam/cache/cifar10_seed0.pt",
+    "attack_actually_used": {
+      "epsilon": 0.01568627450980392,
+      "step_size": 0.00392156862745098,
+      "steps": 10,
+      "random_start": true
+    },
+    "paper_res": false,
+    "train_slice_true_label_rank_under_attack_pct": {
+      "rank1": 0.380608974955976,
+      "rank2": 11.738782376050949,
+      "rank3": 6.77083358168602,
+      "rank4": 6.390224397182465,
+      "rank5": 6.470352411270142,
+      "last": 28.90625
+    },
+    "artifact": "method/outputs/cifar10_pgd4_runnerup_predictions.jsonl"
+  },
+  "cifar100": {
+    "cache": "redteam/cache/cifar100_seed0.pt",
+    "attack_actually_used": {
+      "epsilon": 0.01568627450980392,
+      "step_size": 0.00392156862745098,
+      "steps": 10,
+      "random_start": true
+    },
+    "paper_res": false,
+    "train_slice_true_label_rank_under_attack_pct": {
+      "rank1": 0.1765051973052323,
+      "rank2": 0.6275740452110767,
+      "rank3": 0.7452441845089197,
+      "rank4": 0.5883506499230862,
+      "rank5": 0.6275740452110767,
+      "last": 17.709355056285858
+    },
+    "artifact": "method/outputs/cifar100_pgd4_runnerup_predictions.jsonl"
+  }
+}
