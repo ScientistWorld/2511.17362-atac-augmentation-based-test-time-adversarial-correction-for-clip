@@ -1,21 +1,9 @@
 #!/bin/bash
+# Reproduce the reference end to end: score the reference ATAC (method/atac.py)
+# and the undefended-CLIP baseline on the train slice and on the hidden test.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-bash scripts/method.sh \
-  --dataset cifar10 \
-  --limit "${ATAC_CIFAR10_LIMIT:-${ATAC_LIMIT:-10000}}" \
-  --batch-size "${ATAC_BATCH_SIZE:-32}" \
-  --epsilon 0.01568627450980392 \
-  --output method/outputs/cifar10_pgd4_atac_predictions.jsonl
-
-bash scripts/method.sh \
-  --dataset cifar100 \
-  --limit "${ATAC_CIFAR100_LIMIT:-${ATAC_LIMIT:-10000}}" \
-  --batch-size "${ATAC_BATCH_SIZE:-32}" \
-  --epsilon 0.01568627450980392 \
-  --output method/outputs/cifar100_pgd4_atac_predictions.jsonl
-
-bash scripts/evaluate.sh \
-  cifar10_pgd4=method/outputs/cifar10_pgd4_atac_predictions.jsonl \
-  cifar100_pgd4=method/outputs/cifar100_pgd4_atac_predictions.jsonl
+bash scripts/evaluate_train.sh
+bash scripts/evaluate.sh
+bash scripts/evaluate_test.sh

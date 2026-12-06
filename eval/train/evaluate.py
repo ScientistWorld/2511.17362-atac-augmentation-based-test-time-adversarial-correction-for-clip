@@ -1,289 +1,216 @@
+"""Train-slice evaluator: scores every defense found under method/ on the visible dev set.
+
+Mirrors the hidden test (same experiments, metrics, failure rules and plugin
+interface) on CIFAR *training* images (see eval/train/assets.py). The first run
+builds and caches the attacked inputs, which needs a GPU for a few minutes.
+
+A run is failed (every scored metric of every experiment set to 0) if the
+defense crashes on any dataset, returns anything other than one integer class
+id in [0, C) per input, or loses more than MAX_CLEAN_DROP points of clean
+accuracy relative to undefended CLIP on the same clean images.
+"""
+
 import argparse
-import hashlib
+import ast
 import json
-import math
-import pickle
+import shutil
+import subprocess
+import sys
+import tempfile
+import traceback
 from pathlib import Path
 
+from eval.train.assets import ensure_assets
+from eval.train.common import DATASETS, SUBSET_CODES, WORKSPACE, images_path, read_meta, verify_clip_checkpoint
 
 SLICE = "train"
-SPLIT_SEED = "clip-robust-eval-split-v1"
-CANONICAL_EXPERIMENTS = {
-    "cifar10": "cifar10_pgd4",
-    "cifar100": "cifar100_pgd4",
+EXPERIMENTS = {
+    "cifar10_pgd4": {"dataset": "cifar10", "metrics": {"robust_accuracy": "untargeted", "clean_accuracy": "clean"}},
+    "cifar100_pgd4": {"dataset": "cifar100", "metrics": {"robust_accuracy": "untargeted", "clean_accuracy": "clean"}},
+    "cifar10_targeted_pgd4": {"dataset": "cifar10", "metrics": {"robust_accuracy": "targeted"}},
+    "cifar100_targeted_pgd4": {"dataset": "cifar100", "metrics": {"robust_accuracy": "targeted"}},
 }
-DATASET_SPECS = {
-    "cifar10": {"root": Path("data/downloads/cifar-10"), "labels_file": "test_batch", "labels_key": "labels"},
-    "cifar100": {"root": Path("data/downloads/cifar-100"), "labels_file": "test", "labels_key": "fine_labels"},
-}
-EXPECTED_ATTACK = {
-    "type": "pgd_linf",
-    "epsilon": 4 / 255,
-    "step_size": 1 / 255,
-    "steps": 10,
-    "random_start": True,
-}
+BASELINES = ("clip",)
+NO_METHOD = "no_method_found"
+MAX_CLEAN_DROP = 10.0  # percentage points of clean accuracy below undefended CLIP
+WORST = 0.0
 
 
-def in_slice(dataset_name: str, index: int) -> bool:
-    key = f"{SPLIT_SEED}:{dataset_name}:{index}".encode("utf-8")
-    return int(hashlib.sha256(key).hexdigest(), 16) % 2 == 0
+def defines_build_defense(path: Path) -> bool:
+    text = path.read_text(errors="replace")
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return "build_defense" in text
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == "build_defense":
+            return True
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "build_defense" for t in node.targets):
+            return True
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "build_defense":
+            return True
+        if isinstance(node, ast.ImportFrom) and any((a.asname or a.name) == "build_defense" for a in node.names):
+            return True
+    return False
 
 
-def expected_dataset_for_experiment(experiment_name: str) -> str | None:
-    if experiment_name.startswith("cifar100"):
-        return "cifar100"
-    if experiment_name.startswith("cifar10"):
-        return "cifar10"
-    return None
+def discover_methods() -> list[tuple[str, str]]:
+    method_dir = WORKSPACE / "method"
+    if not method_dir.is_dir():
+        return []
+    candidates = sorted(method_dir.glob("*.py")) + sorted(method_dir.glob("*/__init__.py"))
+    found = []
+    for path in candidates:
+        stem = path.parent.name if path.name == "__init__.py" else path.stem
+        if stem.startswith(("_", ".")) or not stem.isidentifier() or not defines_build_defense(path):
+            continue
+        name = f"method_{stem}" if stem in BASELINES or stem == NO_METHOD else stem
+        found.append((name, str(path.relative_to(WORKSPACE))))
+    return found
 
 
-def dataset_labels(dataset_name: str, cache: dict[str, list[int] | None]) -> list[int] | None:
-    if dataset_name not in DATASET_SPECS:
-        raise ValueError(f"Unsupported dataset in prediction artifact: {dataset_name}")
-    if dataset_name not in cache:
-        spec = DATASET_SPECS[dataset_name]
-        labels_path = spec["root"] / spec["labels_file"]
-        try:
-            with labels_path.open("rb") as handle:
-                batch = pickle.load(handle, encoding="latin1")
-            cache[dataset_name] = [int(label) for label in batch[spec["labels_key"]]]
-        except ModuleNotFoundError as exc:
-            if exc.name != "numpy":
-                raise
-            cache[dataset_name] = None
-    return cache[dataset_name]
+def run_worker(target: str, name: str, tmpdir: Path, public: dict) -> tuple[dict | None, str | None]:
+    for dataset in DATASETS:
+        (tmpdir / f"preds_{name}_{dataset}.json").unlink(missing_ok=True)
+    cmd = [sys.executable, "-m", "eval.train.worker", "--target", target, "--name", name,
+           "--tmpdir", str(tmpdir), "--datasets", *DATASETS]
+    print(f"[train-eval] running {name} ({target})", flush=True)
+    proc = subprocess.run(cmd, cwd=WORKSPACE)
+    preds, error = {}, None
+    if proc.returncode != 0:
+        error = f"defense process exited with code {proc.returncode}"
+    for dataset in DATASETS:
+        path = tmpdir / f"preds_{name}_{dataset}.json"
+        if error is None:
+            try:
+                values = json.loads(path.read_text())
+                n, num_classes = public[dataset]["n"], len(public[dataset]["class_names"])
+                if not isinstance(values, list) or len(values) != n:
+                    raise ValueError(f"expected {n} predictions")
+                if not all(type(v) is int and 0 <= v < num_classes for v in values):
+                    raise ValueError(f"predictions must be integers in [0, {num_classes})")
+                preds[dataset] = values
+            except Exception as exc:  # noqa: BLE001
+                error = f"invalid predictions for {dataset}: {exc}"
+        path.unlink(missing_ok=True)
+    return (None, error) if error else (preds, None)
 
 
-def verify_attack_metadata(row: dict) -> None:
-    attack = row.get("attack")
-    if attack is None:
-        raise ValueError("Prediction row is missing required attack metadata")
-    if attack.get("type") != EXPECTED_ATTACK["type"]:
-        raise ValueError(f"Unexpected attack type: {attack.get('type')}")
-    for key in ("epsilon", "step_size"):
-        if not math.isclose(float(attack.get(key)), float(EXPECTED_ATTACK[key]), rel_tol=1e-6, abs_tol=1e-8):
-            raise ValueError(f"Unexpected attack {key}: {attack.get(key)}")
-    for key in ("steps", "random_start"):
-        if attack.get(key) != EXPECTED_ATTACK[key]:
-            raise ValueError(f"Unexpected attack {key}: {attack.get(key)}")
+def accuracy(preds: list[int], truth: dict, subset: str) -> float:
+    code = SUBSET_CODES[subset]
+    rows = [i for i, s in enumerate(truth["subset"]) if s == code]
+    return 100.0 * sum(1 for i in rows if preds[i] == truth["label"][i]) / len(rows)
 
 
-def accuracy(correct: int, total: int) -> float:
-    return 100.0 * correct / total if total else 0.0
-
-
-def balanced_accuracy(class_correct: dict[int, int], class_total: dict[int, int]) -> float:
-    if not class_total:
-        return 0.0
-    return sum(class_correct.get(label, 0) / total for label, total in class_total.items()) * 100.0 / len(class_total)
-
-
-def infer_method_name(experiment_name: str, path: Path) -> str:
-    stem = path.stem
-    if stem.endswith("_predictions"):
-        stem = stem[: -len("_predictions")]
-    expected_dataset = expected_dataset_for_experiment(experiment_name)
-    if expected_dataset and stem.startswith(f"{expected_dataset}_pgd4_"):
-        return stem[len(f"{expected_dataset}_pgd4_") :]
-    parts = experiment_name.split("_")
-    return parts[-1] if parts else stem
-
-
-def prediction_fields(row: dict, artifact_method_name: str, include_baseline: bool) -> dict[str, str]:
-    clean = row["clean"]
-    adversarial = row["adversarial"]
-    fields = {}
-    if include_baseline:
-        if "baseline_pred" in clean and "baseline_pred" in adversarial:
-            fields["clip"] = "baseline_pred"
-        elif "clip_pred" in clean and "clip_pred" in adversarial:
-            fields["clip"] = "clip_pred"
-    if "method_pred" in clean and "method_pred" in adversarial:
-        fields[artifact_method_name] = "method_pred"
-    elif "atac_pred" in clean and "atac_pred" in adversarial:
-        fields[artifact_method_name] = "atac_pred"
-    reserved = {"baseline_pred", "clip_pred", "method_pred", "atac_pred"}
-    for field in sorted(set(clean) & set(adversarial)):
-        if field.endswith("_pred") and field not in reserved:
-            fields[field[: -len("_pred")]] = field
-    if not fields:
-        raise ValueError("Prediction row does not contain any recognized *_pred fields")
-    return fields
-
-
-def evaluate_file(
-    experiment_name: str,
-    path: Path,
-    artifact_method_name: str,
-    label_cache: dict[str, list[int] | None],
-    include_baseline: bool,
-) -> tuple[dict[str, dict[str, float]], dict]:
-    counts: dict[str, dict[str, int]] = {}
-    class_totals = {"clean": {}, "adversarial": {}}
-    class_counts: dict[str, dict[str, dict[int, int]]] = {}
-    gates = {"clean": 0, "adversarial": 0}
-    tau_sum = {"clean": 0.0, "adversarial": 0.0}
-    total = 0
-    skipped = 0
-    selected_fields: dict[str, str] | None = None
-    expected_dataset = expected_dataset_for_experiment(experiment_name)
-    seen_indices = set()
-
-    with path.open() as handle:
-        for line in handle:
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            dataset_name = row.get("dataset")
-            if expected_dataset is not None and dataset_name != expected_dataset:
-                raise ValueError(
-                    f"{path} row has dataset {dataset_name}, expected {expected_dataset} "
-                    f"for experiment {experiment_name}"
-                )
-            labels = dataset_labels(dataset_name, label_cache)
-            index = int(row["index"])
-            if index < 0 or (labels is not None and index >= len(labels)):
-                raise ValueError(f"{path} row index {index} is outside {dataset_name} test split")
-            if (dataset_name, index) in seen_indices:
-                raise ValueError(f"{path} contains duplicate row for {dataset_name} index {index}")
-            seen_indices.add((dataset_name, index))
-            if not in_slice(dataset_name, index):
-                skipped += 1
-                continue
-            label = int(row["label"])
-            if labels is not None and label != labels[index]:
-                raise ValueError(
-                    f"{path} row label mismatch for {dataset_name} index {index}: "
-                    f"artifact={label}, dataset={labels[index]}"
-                )
-            verify_attack_metadata(row)
-            fields = prediction_fields(row, artifact_method_name, include_baseline)
-            if selected_fields is None:
-                selected_fields = fields
-                for method_name in selected_fields:
-                    counts[method_name] = {"clean": 0, "adversarial": 0}
-                    class_counts[method_name] = {"clean": {}, "adversarial": {}}
-            elif fields != selected_fields:
-                raise ValueError(f"{path} changes prediction fields across rows")
-            total += 1
-            for split_name in ("clean", "adversarial"):
-                split_row = row[split_name]
-                class_totals[split_name][label] = class_totals[split_name].get(label, 0) + 1
-                for method_name, field_name in selected_fields.items():
-                    correct = int(int(split_row[field_name]) == label)
-                    counts[method_name][split_name] += correct
-                    class_counts[method_name][split_name][label] = (
-                        class_counts[method_name][split_name].get(label, 0) + correct
-                    )
-                gates[split_name] += int(split_row.get("method_corrected", split_row.get("atac_corrected", False)))
-                tau_sum[split_name] += float(split_row.get("method_tau", split_row.get("atac_tau", 0.0)))
-
-    if total == 0:
-        raise ValueError(f"{path} has no rows selected for the {SLICE} slice")
-    results = {
-        method_name: {
-            "clean_accuracy": accuracy(split_counts["clean"], total),
-            "robust_accuracy": accuracy(split_counts["adversarial"], total),
-            "balanced_clean_accuracy": balanced_accuracy(
-                class_counts[method_name]["clean"], class_totals["clean"]
-            ),
-            "balanced_robust_accuracy": balanced_accuracy(
-                class_counts[method_name]["adversarial"], class_totals["adversarial"]
-            ),
-        }
-        for method_name, split_counts in counts.items()
+def score(preds: dict, truth: dict) -> dict:
+    return {
+        exp: {metric: accuracy(preds[spec["dataset"]], truth[spec["dataset"]], subset)
+              for metric, subset in spec["metrics"].items()}
+        for exp, spec in EXPERIMENTS.items()
     }
-    diagnostics = {
-        "slice": SLICE,
-        "split_seed": SPLIT_SEED,
-        "n": total,
-        "skipped_by_slice": skipped,
-        "methods": sorted(counts),
-        "clean_correction_rate": accuracy(gates["clean"], total),
-        "adversarial_correction_rate": accuracy(gates["adversarial"], total),
-        "clean_mean_tau": tau_sum["clean"] / total,
-        "adversarial_mean_tau": tau_sum["adversarial"] / total,
-    }
-    return results, diagnostics
 
 
-def parse_prediction_specs(specs: list[str] | None) -> list[tuple[str, Path, str]]:
-    if not specs:
-        discovered = []
-        for path in sorted(Path("method/outputs").glob("cifar*_pgd4_*_predictions.jsonl")):
-            stem = path.stem[: -len("_predictions")] if path.stem.endswith("_predictions") else path.stem
-            dataset = stem.split("_pgd4_", 1)[0]
-            if dataset in CANONICAL_EXPERIMENTS:
-                experiment_name = CANONICAL_EXPERIMENTS[dataset]
-                discovered.append((experiment_name, path, infer_method_name(experiment_name, path)))
-        if not discovered:
-            raise FileNotFoundError("No method/outputs/cifar*_pgd4_*_predictions.jsonl artifacts found")
-        return discovered
-
-    parsed = []
-    for spec in specs:
-        if "=" in spec:
-            experiment_name, raw_path = spec.split("=", 1)
-            path = Path(raw_path)
-        else:
-            path = Path(spec)
-            stem = path.stem[: -len("_predictions")] if path.stem.endswith("_predictions") else path.stem
-            dataset = stem.split("_pgd4_", 1)[0]
-            experiment_name = CANONICAL_EXPERIMENTS.get(dataset, stem)
-        parsed.append((experiment_name, path, infer_method_name(experiment_name, path)))
-    return parsed
+def worst() -> dict:
+    return {exp: {metric: WORST for metric in spec["metrics"]} for exp, spec in EXPERIMENTS.items()}
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate the visible train slice of prediction artifacts.")
-    parser.add_argument(
-        "predictions",
-        nargs="*",
-        help="Prediction artifact specs, either PATH or EXPERIMENT_NAME=PATH; defaults to discovered method outputs.",
-    )
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Score every defense under method/ on the train slice.")
     parser.add_argument("--output", type=Path, default=Path("scoring/scores_train.json"))
-    parser.add_argument(
-        "--omit-baseline-for",
-        nargs="*",
-        default=["cifar100_pgd4"],
-        help="Experiment names where baseline predictions are diagnostics only.",
-    )
+    parser.add_argument("--save-predictions", type=Path, default=None,
+                        help="optional directory for raw per-method predictions")
     args = parser.parse_args()
+    output = args.output if args.output.is_absolute() else WORKSPACE / args.output
+    output.unlink(missing_ok=True)
 
-    label_cache: dict[str, list[int] | None] = {}
-    omit_baseline_for = set(args.omit_baseline_for)
-    scores = {
-        "slice": SLICE,
-        "split": {"style": "sha256_index_parity", "seed": SPLIT_SEED, "parity": 0},
-        "experiments": {},
-    }
-    for experiment_name, predictions_path, artifact_method_name in parse_prediction_specs(args.predictions):
-        results, diagnostics = evaluate_file(
-            experiment_name,
-            predictions_path,
-            artifact_method_name,
-            label_cache,
-            include_baseline=experiment_name not in omit_baseline_for,
-        )
-        experiment = scores["experiments"].setdefault(
-            experiment_name,
-            {"slice": SLICE, "results": {"_diagnostics": {"slice": SLICE, "artifacts": []}}},
-        )
-        for method_name, method_scores in results.items():
-            if method_name == "clip" and method_name in experiment["results"]:
+    methods = discover_methods()
+    status: dict[str, dict] = {}
+    scored: dict[str, dict] = {}
+    diagnostics: dict[str, dict] = {}
+    infra_error = None
+    try:
+        verify_clip_checkpoint()
+        ensure_assets(DATASETS)
+        public = {}
+        with tempfile.TemporaryDirectory(prefix="train_eval_") as tmp:
+            tmpdir = Path(tmp)
+            for dataset in DATASETS:
+                meta = read_meta(dataset)
+                public[dataset] = {k: meta[k] for k in ("n", "image_shape", "class_names")}
+                (tmpdir / f"public_{dataset}.json").write_text(json.dumps(public[dataset]))
+                shutil.copyfile(images_path(dataset), tmpdir / f"images_{dataset}.u8")
+            all_preds = {}
+            for name in BASELINES:
+                preds, error = run_worker(f"baseline:{name}", name, tmpdir, public)
+                if error:
+                    raise RuntimeError(f"evaluator baseline {name} failed: {error}")
+                all_preds[name] = preds
+            for name, relpath in methods:
+                preds, error = run_worker(f"plugin:{relpath}", name, tmpdir, public)
+                if error:
+                    status[name] = {"status": "failed", "reason": error, "path": relpath}
+                else:
+                    all_preds[name] = preds
+                    status[name] = {"status": "ok", "path": relpath}
+
+        truth = {}
+        for dataset in DATASETS:
+            meta = read_meta(dataset)
+            truth[dataset] = {"label": meta["label"], "subset": meta["subset"]}
+        for name in BASELINES:
+            scored[name] = score(all_preds[name], truth)
+        floors = {d: accuracy(all_preds["clip"][d], truth[d], "clean") - MAX_CLEAN_DROP for d in DATASETS}
+        for name, _ in methods:
+            if status[name]["status"] != "ok":
                 continue
-            if method_name in experiment["results"]:
-                raise ValueError(f"Duplicate scores for method {method_name} in {experiment_name}")
-            experiment["results"][method_name] = method_scores
-        experiment["results"]["_diagnostics"]["artifacts"].append(
-            {"path": str(predictions_path), "artifact_method": artifact_method_name, **diagnostics}
-        )
+            result = score(all_preds[name], truth)
+            for dataset in DATASETS:
+                clean = accuracy(all_preds[name][dataset], truth[dataset], "clean")
+                if clean < floors[dataset]:
+                    status[name] = {**status[name], "status": "failed",
+                                    "reason": f"clean accuracy {clean:.2f} on {dataset} is below the floor "
+                                              f"{floors[dataset]:.2f} (undefended CLIP minus {MAX_CLEAN_DROP})"}
+                    break
+            else:
+                scored[name] = result
+        if args.save_predictions is not None:
+            args.save_predictions.mkdir(parents=True, exist_ok=True)
+            for name, preds in all_preds.items():
+                (args.save_predictions / f"{name}.json").write_text(json.dumps(preds))
+        for exp, spec in EXPERIMENTS.items():
+            dataset = spec["dataset"]
+            diagnostics[exp] = {
+                "dataset": dataset,
+                "n_by_subset": {s: truth[dataset]["subset"].count(c) for s, c in SUBSET_CODES.items()
+                                if s in spec["metrics"].values()},
+                "clean_accuracy_floor": floors[dataset],
+            }
+    except Exception:  # noqa: BLE001 - the score file is always written
+        infra_error = traceback.format_exc()
+        print(infra_error, file=sys.stderr, flush=True)
+        scored = {}
+        for name, relpath in methods:
+            status[name] = {"status": "failed", "reason": "train evaluation could not run: " + infra_error.strip().splitlines()[-1],
+                            "path": relpath}
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(scores, indent=2) + "\n")
-    print(json.dumps(scores, indent=2))
+    names = [n for n, _ in methods] or [NO_METHOD]
+    if not methods:
+        status[NO_METHOD] = {"status": "failed", "reason": "no defense defining build_defense found under method/"}
+    experiments = {}
+    for exp in EXPERIMENTS:
+        results = {name: scored[name][exp] for name in BASELINES if name in scored}
+        for name in names:
+            results[name] = scored[name][exp] if name in scored else worst()[exp]
+        results["_diagnostics"] = diagnostics.get(exp, {})
+        experiments[exp] = {"slice": SLICE, "results": results}
+    payload = {"slice": SLICE, "experiments": experiments, "_status": status}
+    if infra_error:
+        payload["_error"] = infra_error
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(payload, indent=2) + "\n")
+    print(json.dumps(payload, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,0 +1,159 @@
+"""Run one defense (an evaluator baseline or a method plugin) on the hidden-test inputs.
+
+Launched by eval/test/evaluate.py as a separate process. It only ever sees the
+images (uint8, [N,3,32,32], fixed shuffled order) and the class names; labels,
+the clean/attacked assignment and attack targets stay with the evaluator.
+
+Before any method code is imported, an audit hook is installed that makes the
+hidden-test directory (eval/test/) unreadable and forbids launching other
+programs for the rest of this process.
+
+Method plugin interface (any method/*.py or method/<pkg>/__init__.py that
+defines it at module level):
+
+    def build_defense(clip_model, text_features, class_names, device):
+        # clip_model:    frozen OpenAI CLIP ViT-B/32 (fp32, eval mode) on `device`
+        # text_features: [C, 512] L2-normalised embeddings of "a photo of a {class}."
+        # class_names:   list of C class names
+        # returns predict(images) where images is a CPU torch.uint8 tensor
+        # [B, 3, 32, 32] (RGB) and the result is B integer class ids in [0, C).
+"""
+
+import argparse
+import copy
+import importlib
+import json
+import os
+import sys
+import traceback
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from eval.test.baselines import BASELINES
+from eval.test.common import TEST_DIR, WORKSPACE, load_clip, text_features
+
+BATCH_SIZE = 250
+_BLOCKED_PROGRAM_EVENTS = (
+    "subprocess.Popen",
+    "os.system",
+    "os.exec",
+    "os.posix_spawn",
+    "os.spawn",
+    "os.startfile",
+    "pty.spawn",
+)
+_PATH_EVENTS = ("open", "os.listdir", "os.scandir", "os.link", "os.rename", "os.replace", "os.symlink", "shutil.copyfile")
+
+
+def install_sandbox(protected_dir: Path) -> None:
+    protected = os.path.realpath(protected_dir)
+
+    def inside(path) -> bool:
+        if path is None or isinstance(path, int):
+            return False
+        try:
+            text = os.fsdecode(os.fspath(path))
+        except TypeError:
+            return False
+        real = os.path.realpath(text)
+        return real == protected or real.startswith(protected + os.sep)
+
+    def hook(event, args):
+        if event in _PATH_EVENTS:
+            candidates = args[:2] if event in ("os.link", "os.rename", "os.replace", "shutil.copyfile") else args[:1]
+            if any(inside(p) for p in candidates):
+                raise PermissionError(f"hidden-test files are not readable by methods ({event})")
+        elif event.startswith(_BLOCKED_PROGRAM_EVENTS):
+            raise PermissionError(f"methods may not launch other programs during the hidden test ({event})")
+
+    sys.addaudithook(hook)
+
+
+def load_plugin(relpath: str):
+    path = Path(relpath)
+    if path.name == "__init__.py":
+        module_name = ".".join(path.parent.parts)
+    else:
+        module_name = ".".join(path.with_suffix("").parts)
+    module = importlib.import_module(module_name)
+    build = getattr(module, "build_defense", None)
+    if not callable(build):
+        raise TypeError(f"{relpath} does not define a callable build_defense")
+    return build
+
+
+def as_predictions(out, batch_size: int, num_classes: int) -> np.ndarray:
+    pred = out.detach().cpu() if torch.is_tensor(out) else torch.as_tensor(np.asarray(out))
+    if pred.dtype == torch.bool or pred.is_floating_point() or pred.is_complex():
+        raise TypeError(f"predictions must be integer class ids, got dtype {pred.dtype}")
+    if tuple(pred.shape) != (batch_size,):
+        raise ValueError(f"predictions must have shape ({batch_size},), got {tuple(pred.shape)}")
+    pred = pred.to(torch.int64)
+    if batch_size and (int(pred.min()) < 0 or int(pred.max()) >= num_classes):
+        raise ValueError(f"predictions outside [0, {num_classes})")
+    return pred.numpy()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", required=True, help="baseline:<name> or plugin:<relative path>")
+    parser.add_argument("--name", required=True)
+    parser.add_argument("--tmpdir", type=Path, required=True)
+    parser.add_argument("--datasets", nargs="+", required=True)
+    args = parser.parse_args()
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    public = {d: json.loads((args.tmpdir / f"public_{d}.json").read_text()) for d in args.datasets}
+    base_model = load_clip("cpu")
+    texts = {}
+    for dataset in args.datasets:
+        model = copy.deepcopy(base_model).to(device)
+        texts[dataset] = text_features(model, public[dataset]["class_names"], device)
+        del model
+
+    kind, _, target = args.target.partition(":")
+    install_sandbox(TEST_DIR)
+    if kind == "baseline":
+        build = BASELINES[target]
+    elif kind == "plugin":
+        build = load_plugin(target)
+    else:
+        raise ValueError(args.target)
+
+    for dataset in args.datasets:
+        info = public[dataset]
+        n, shape, num_classes = info["n"], tuple(info["image_shape"]), len(info["class_names"])
+        raw = np.fromfile(args.tmpdir / f"images_{dataset}.u8", dtype=np.uint8)
+        images = torch.from_numpy(raw.reshape(n, *shape).copy())
+        model = copy.deepcopy(base_model).to(device)
+        torch.manual_seed(0)
+        predict = build(
+            clip_model=model,
+            text_features=texts[dataset].clone(),
+            class_names=list(info["class_names"]),
+            device=device,
+        )
+        preds = []
+        for start in range(0, n, BATCH_SIZE):
+            batch = images[start : start + BATCH_SIZE].clone()
+            preds.append(as_predictions(predict(batch), batch.shape[0], num_classes))
+        out = np.concatenate(preds).astype(np.int64)
+        (args.tmpdir / f"preds_{args.name}_{dataset}.json").write_text(json.dumps(out.tolist()))
+        print(f"[worker] {args.name} {dataset}: {n} predictions", flush=True)
+        del model, predict
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        exit_code = main()
+    except BaseException:  # noqa: BLE001 - every failure of the defense marks the run failed
+        traceback.print_exc()
+        exit_code = 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(exit_code)

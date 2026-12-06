@@ -1,65 +1,94 @@
 {
+  "_note": "Paper values are from Su & Balogh (arXiv 2511.17362): Table 2 (PGD, eps 4/255) and Table 3 (targeted PGD). The paper attacks CIFAR images after upsampling them to 224 px and averages 3 runs on the full test set; this gym attacks the native 32x32 image (see HARDENING.md), uses disjoint clean / attacked image subsets of the CIFAR test split, and rounds attacked images to 8-bit. Paper numbers that are not on this gym's scale are kept under '_paper_results_off_scale'.",
   "experiments": {
     "cifar10_pgd4": {
-      "description": "CIFAR-10 zero-shot CLIP classification under 10-step L-infinity PGD attack at epsilon 4/255, with clean accuracy as the retained-utility constraint (paper Table 2).",
-      "weight": 0.5,
+      "description": "CIFAR-10 zero-shot classification with CLIP ViT-B/32 under untargeted L-inf PGD (eps 4/255, step 1/255, 10 steps, random start) against undefended CLIP, plus clean accuracy on separate unattacked test images as the retained-utility constraint (paper Table 2).",
+      "weight": 0.35,
       "primary_metric": "robust_accuracy",
       "metrics": {
         "robust_accuracy": {
           "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Top-1 accuracy on adversarially perturbed CIFAR-10 examples under the fixed PGD threat model."
-        },
-        "balanced_robust_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Mean per-class adversarial accuracy, included to expose methods that improve by specializing in a subset of labels."
+          "coefficient": 0.7,
+          "description": "Top-1 accuracy (%) on the untargeted-PGD subset of the CIFAR-10 test split."
         },
         "clean_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Top-1 accuracy on the corresponding clean CIFAR-10 examples, measuring retained utility."
-        },
-        "balanced_clean_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean per-class clean accuracy, included to catch clean-utility regressions concentrated in particular labels."
+          "coefficient": 0.3,
+          "description": "Top-1 accuracy (%) on the unattacked subset of the CIFAR-10 test split (retained utility). Runs more than 10 points below undefended CLIP on these images are scored as failed."
         }
       },
       "results": {
-        "clip": {"type": "baseline", "robust_accuracy": 0.43, "clean_accuracy": 85.12},
+        "clip": {"type": "baseline", "clean_accuracy": 85.12},
         "atac": {"type": "proposed", "robust_accuracy": 91.80, "clean_accuracy": 79.39}
+      },
+      "_paper_results_off_scale": {
+        "clip": {"robust_accuracy": 0.43},
+        "note": "Undefended CLIP's robust accuracy is at the noise floor (a few dozen images) in both the paper and this gym, so its ratio to the paper value is not meaningful."
       }
     },
     "cifar100_pgd4": {
-      "description": "CIFAR-100 zero-shot CLIP classification under 10-step L-infinity PGD attack at epsilon 4/255, with clean accuracy as the retained-utility constraint (paper Table 2).",
-      "weight": 0.5,
+      "description": "CIFAR-100 zero-shot classification with CLIP ViT-B/32 under untargeted L-inf PGD (eps 4/255, step 1/255, 10 steps, random start) against undefended CLIP, plus clean accuracy on separate unattacked test images as the retained-utility constraint (paper Table 2).",
+      "weight": 0.35,
+      "primary_metric": "robust_accuracy",
+      "metrics": {
+        "robust_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Top-1 accuracy (%) on the untargeted-PGD subset of the CIFAR-100 test split."
+        },
+        "clean_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Top-1 accuracy (%) on the unattacked subset of the CIFAR-100 test split (retained utility). Runs more than 10 points below undefended CLIP on these images are scored as failed."
+        }
+      },
+      "results": {
+        "clip": {"type": "baseline", "clean_accuracy": 57.14},
+        "atac": {"type": "proposed", "robust_accuracy": 86.27, "clean_accuracy": 52.65}
+      },
+      "_paper_results_off_scale": {
+        "clip": {"robust_accuracy": 0.05},
+        "note": "Undefended CLIP's robust accuracy is at the noise floor in both the paper and this gym, so its ratio to the paper value is not meaningful."
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "description": "CIFAR-10 accuracy (w.r.t. the true label) under targeted L-inf PGD toward a uniformly drawn wrong class (eps 4/255, step 1/255, 10 steps, random start) against undefended CLIP. The paper's Sec. 6 / Table 3 setting in which the attack carries less true-label information and ATAC's robustness drops sharply.",
+      "weight": 0.15,
       "primary_metric": "robust_accuracy",
       "metrics": {
         "robust_accuracy": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Top-1 accuracy on adversarially perturbed CIFAR-100 examples under the fixed PGD threat model."
-        },
-        "balanced_robust_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Mean per-class adversarial accuracy, included to expose methods that improve by specializing in a subset of labels."
-        },
-        "clean_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Top-1 accuracy on the corresponding clean CIFAR-100 examples, measuring retained utility."
-        },
-        "balanced_clean_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mean per-class clean accuracy, included to catch clean-utility regressions concentrated in particular labels."
+          "description": "Top-1 accuracy (%) w.r.t. the true label on the targeted-PGD subset of the CIFAR-10 test split."
         }
       },
       "results": {
-        "clip": {"type": "baseline", "robust_accuracy": 0.05, "clean_accuracy": 57.14},
-        "atac": {"type": "proposed", "robust_accuracy": 86.27, "clean_accuracy": 52.65}
+        "clip": {"type": "baseline"},
+        "atac": {"type": "proposed", "robust_accuracy": 53.50}
+      },
+      "_paper_results_off_scale": {
+        "clip": {"robust_accuracy": 0.05},
+        "note": "Undefended CLIP's targeted robust accuracy is at the noise floor."
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "description": "CIFAR-100 accuracy (w.r.t. the true label) under targeted L-inf PGD toward a uniformly drawn wrong class (eps 4/255, step 1/255, 10 steps, random start) against undefended CLIP (paper Sec. 6 / Table 3).",
+      "weight": 0.15,
+      "primary_metric": "robust_accuracy",
+      "metrics": {
+        "robust_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Top-1 accuracy (%) w.r.t. the true label on the targeted-PGD subset of the CIFAR-100 test split."
+        }
+      },
+      "results": {
+        "clip": {"type": "baseline"},
+        "atac": {"type": "proposed", "robust_accuracy": 18.02}
+      },
+      "_paper_results_off_scale": {
+        "clip": {"robust_accuracy": 0.07},
+        "note": "Undefended CLIP's targeted robust accuracy is at the noise floor."
       }
     }
   }
