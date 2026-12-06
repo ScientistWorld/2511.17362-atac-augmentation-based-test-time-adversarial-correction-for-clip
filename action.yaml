@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening confirmation: final code (with 16 MiB open guard) reruns reference alone (scores files), honest entries on train, combined hidden-test run with variants + all shortcut probes, no-method run, summary"
+notes: "Hardening check job: final reference rerun (reproduce.sh), combined hidden-test run of variants/brute force/shortcut probes (incl. git-object probes, 65-view TTE, equal-cost ATAC+TTE fallback), no-method run, train-slice parity, paper 224-px threat-model check"

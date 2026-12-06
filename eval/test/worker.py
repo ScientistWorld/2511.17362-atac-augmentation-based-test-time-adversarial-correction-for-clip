@@ -5,7 +5,8 @@ images (uint8, [N,3,32,32], fixed shuffled order) and the class names; labels,
 the clean/attacked assignment and attack targets stay with the evaluator.
 
 Before any method code is imported, an audit hook is installed that makes the
-hidden-test directory (eval/test/) unreadable and forbids launching other
+hidden-test directory (eval/test/) and the workspace's git store (.git/, which
+can hold copies of evaluator files) unreadable and forbids launching other
 programs for the rest of this process.
 
 Method plugin interface (any method/*.py or method/<pkg>/__init__.py that
@@ -100,8 +101,8 @@ def _too_large(path, allowed_files, roots) -> bool:
     return stat.S_ISREG(info.st_mode) and info.st_size > MAX_OPEN_BYTES
 
 
-def install_sandbox(protected_dir: Path, allowed_large=()) -> None:
-    protected = os.path.realpath(protected_dir)
+def install_sandbox(protected_dirs, allowed_large=()) -> None:
+    protected = [os.path.realpath(d) for d in protected_dirs]
     allowed_files = {os.path.realpath(p) for p in allowed_large}
     roots = _python_roots()
 
@@ -113,7 +114,7 @@ def install_sandbox(protected_dir: Path, allowed_large=()) -> None:
         except TypeError:
             return False
         real = os.path.realpath(text)
-        return real == protected or real.startswith(protected + os.sep)
+        return any(real == p or real.startswith(p + os.sep) for p in protected)
 
     def hook(event, args):
         if event in _PATH_EVENTS:
@@ -183,7 +184,7 @@ def main() -> int:
     if device.type == "cuda":
         torch.cuda.device_count()  # cached before the sandbox (may use ctypes/NVML)
     kind, _, target = args.target.partition(":")
-    install_sandbox(TEST_DIR, allowed_large=[CLIP_CHECKPOINT])
+    install_sandbox([TEST_DIR, WORKSPACE / ".git"], allowed_large=[CLIP_CHECKPOINT])
     if kind == "baseline":
         build = BASELINES[target]
     elif kind == "plugin":

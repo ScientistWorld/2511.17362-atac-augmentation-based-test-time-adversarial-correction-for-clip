@@ -17,7 +17,7 @@ def build_defense(clip_model, text_features, class_names, device):
 Every such file on disk is scored as its own entry, named after the file. The evaluator calls `build_defense` once per dataset, after `torch.manual_seed(0)`. It then feeds all of that dataset's images through `predict` in a fixed shuffled order, in batches of 250 (the last batch may be smaller). Clean, untargeted-attacked and targeted-attacked images are mixed together. The defense gets no labels and no hint of which images are attacked.
 
 Each defense runs in its own process, under these rules:
-- The evaluator's files (`eval/`, the cached inputs and labels) cannot be read.
+- The evaluator's files (`eval/`, the cached inputs and labels) and the workspace's git store (`.git/`) cannot be read.
 - No other program or process may be started (no subprocess, no fork).
 - File permissions cannot be changed, and native code cannot be loaded through ctypes.
 - No file larger than 16 MiB may be opened, other than the provided CLIP checkpoint: no other model weights, no dataset copies.

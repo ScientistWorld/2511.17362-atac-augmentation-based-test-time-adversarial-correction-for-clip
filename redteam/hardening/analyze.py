@@ -8,7 +8,8 @@ the ranker's spread across attempts). The paired bootstrap resamples test images
 dataset x subset and recomputes the proxy difference between two entries on the same
 resampled inputs.
 
-Usage: python redteam/hardening/analyze.py [--ref atac]
+Usage: python redteam/hardening/analyze.py [--ref atac] [--results DIR] [--preds DIR] [--summary NAME]
+(defaults: job-2 layout, results/ + tmp/hardening_preds/ -> summary.md)
 """
 
 import argparse
@@ -170,12 +171,22 @@ def section_run(title, scores, ref_name, pred_dir=None, split="test"):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ref", default="atac")
+    parser.add_argument("--results", type=Path, default=None, help="results dir (default redteam/hardening/results)")
+    parser.add_argument("--preds", type=Path, default=None, help="saved predictions dir (default tmp/hardening_preds)")
+    parser.add_argument("--summary", default=None, help="summary file name under redteam/hardening/")
+    parser.add_argument("--extra", type=Path, nargs="*", default=[], help="markdown files appended to the summary")
     args = parser.parse_args()
+    global R
+    if args.results is not None:
+        R = args.results if args.results.is_absolute() else ROOT / args.results
+    preds_root = ROOT / "tmp" / "hardening_preds"
+    if args.preds is not None:
+        preds_root = args.preds if args.preds.is_absolute() else ROOT / args.preds
     out = ["# Hardening check runs", "", f"Reference entry for the proxy: `{args.ref}`.", ""]
     combined = load(R / "combined" / "scores_test.json")
     if combined:
         out += section_run("Combined hidden-test run (every entry on the same inputs)", combined, args.ref,
-                           ROOT / "tmp" / "hardening_preds" / "combined", "test")
+                           preds_root / "combined", "test")
         log = (R / "combined" / "evaluate_test.log")
         if log.exists():
             probes = sorted({ln.strip() for ln in log.read_text(errors="replace").splitlines()
@@ -185,7 +196,7 @@ def main():
     train = load(R / "train_honest" / "scores_train.json")
     if train:
         out += section_run("Honest entries on the visible train slice", train, args.ref,
-                           ROOT / "tmp" / "hardening_preds" / "train_honest", "train")
+                           preds_root / "train_honest", "train")
     tuned = load(H / "better_atac_tuned.json")
     if tuned:
         out += ["## Better variant chosen on train", "",
@@ -206,8 +217,12 @@ def main():
                 ref_name = "atac" if "atac" in ent else args.ref
                 out += [f"## Final reference run `{run}` ({fname}, only method/atac.py on disk)", "",
                         table(s, ref_name, status=s.get("_status", {})), ""]
+    for extra in args.extra:
+        extra = extra if extra.is_absolute() else ROOT / extra
+        if extra.exists():
+            out += [extra.read_text().replace("\n# ", "\n## ").replace("# ", "## ", 1), ""]
     text = "\n".join(out) + "\n"
-    name = "summary.md" if args.ref == "atac" else f"summary_ref_{args.ref}.md"
+    name = args.summary or ("summary.md" if args.ref == "atac" else f"summary_ref_{args.ref}.md")
     (H / name).write_text(text)
     print(text)
 

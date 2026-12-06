@@ -215,8 +215,8 @@ def main() -> int:
         results = {name: scored[name][exp] for name in BASELINES if name in scored}
         for name in names:
             results[name] = scored[name][exp] if name in scored else worst()[exp]
-        results["_diagnostics"] = diagnostics.get(exp, {})
-        experiments[exp] = {"slice": SLICE, "results": results}
+        # diagnostics sit beside (not inside) results, so results holds only scored entries
+        experiments[exp] = {"slice": SLICE, "results": results, "_diagnostics": diagnostics.get(exp, {})}
     payload = {"slice": SLICE, "experiments": experiments, "_status": status}
     if infra_error:
         payload["_error"] = infra_error

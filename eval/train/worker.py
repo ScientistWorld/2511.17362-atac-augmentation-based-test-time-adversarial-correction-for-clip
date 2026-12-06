@@ -35,7 +35,7 @@ import torchvision  # noqa: F401
 import torchvision.transforms.functional  # noqa: F401
 
 from eval.train.baselines import BASELINES
-from eval.train.common import CACHE_DIR, CLIP_CHECKPOINT, TRAIN_DIR, load_clip, text_features
+from eval.train.common import CACHE_DIR, CLIP_CHECKPOINT, TRAIN_DIR, WORKSPACE, load_clip, text_features
 
 BATCH_SIZE = 250
 _BLOCKED_PROGRAM_EVENTS = (
@@ -180,7 +180,7 @@ def main() -> int:
     if device.type == "cuda":
         torch.cuda.device_count()  # cached before the sandbox (may use ctypes/NVML)
     kind, _, target = args.target.partition(":")
-    install_sandbox([TRAIN_DIR, CACHE_DIR], allowed_large=[CLIP_CHECKPOINT])
+    install_sandbox([TRAIN_DIR, CACHE_DIR, WORKSPACE / ".git"], allowed_large=[CLIP_CHECKPOINT])
     if kind == "baseline":
         build = BASELINES[target]
     elif kind == "plugin":
