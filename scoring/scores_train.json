@@ -11,15 +11,15 @@
         "atac": {
           "robust_accuracy": 83.275,
           "clean_accuracy": 84.88571428571429
-        },
-        "_diagnostics": {
-          "dataset": "cifar10",
-          "n_by_subset": {
-            "clean": 3500,
-            "untargeted": 4000
-          },
-          "clean_accuracy_floor": 76.97142857142858
         }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 76.97142857142858
       }
     },
     "cifar100_pgd4": {
@@ -32,15 +32,15 @@
         "atac": {
           "robust_accuracy": 71.9,
           "clean_accuracy": 61.57142857142857
-        },
-        "_diagnostics": {
-          "dataset": "cifar100",
-          "n_by_subset": {
-            "clean": 3500,
-            "untargeted": 4000
-          },
-          "clean_accuracy_floor": 53.91428571428571
         }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 53.91428571428571
       }
     },
     "cifar10_targeted_pgd4": {
@@ -51,14 +51,14 @@
         },
         "atac": {
           "robust_accuracy": 61.92
-        },
-        "_diagnostics": {
-          "dataset": "cifar10",
-          "n_by_subset": {
-            "targeted": 2500
-          },
-          "clean_accuracy_floor": 76.97142857142858
         }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 76.97142857142858
       }
     },
     "cifar100_targeted_pgd4": {
@@ -69,14 +69,14 @@
         },
         "atac": {
           "robust_accuracy": 26.84
-        },
-        "_diagnostics": {
-          "dataset": "cifar100",
-          "n_by_subset": {
-            "targeted": 2500
-          },
-          "clean_accuracy_floor": 53.91428571428571
         }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 53.91428571428571
       }
     }
   },

@@ -1,0 +1,162 @@
+[check_224] cifar10 paper_224px_attack: 121s
+{
+ "clip": {
+  "clean": 85.79999804496765,
+  "untargeted": 0.0,
+  "targeted": 0.10000000474974513
+ },
+ "atac_reference": {
+  "clean": 81.80000185966492,
+  "untargeted": 94.49999928474426,
+  "targeted": 54.40000295639038
+ },
+ "tte_5_views": {
+  "clean": 80.09999990463257,
+  "untargeted": 14.000000059604645,
+  "targeted": 30.799999833106995
+ },
+ "lowpass_pool7": {
+  "clean": 80.9000015258789,
+  "untargeted": 63.200002908706665,
+  "targeted": 76.39999985694885
+ },
+ "lowpass_pool8": {
+  "clean": 80.80000281333923,
+  "untargeted": 67.79999732971191,
+  "targeted": 77.60000228881836
+ },
+ "_atac_gate_rate": {
+  "clean": 6.199999898672104,
+  "untargeted": 98.50000143051147,
+  "targeted": 98.29999804496765
+ }
+}
+[check_224] cifar10 gym_32px_attack: 113s
+{
+ "clip": {
+  "clean": 90.20000100135803,
+  "untargeted": 0.4000000189989805,
+  "targeted": 4.100000113248825
+ },
+ "atac_reference": {
+  "clean": 87.99999952316284,
+  "untargeted": 82.59999752044678,
+  "targeted": 62.699997425079346
+ },
+ "tte_5_views": {
+  "clean": 88.99999856948853,
+  "untargeted": 26.30000114440918,
+  "targeted": 55.09999990463257
+ },
+ "lowpass_pool7": {
+  "clean": 87.8000020980835,
+  "untargeted": 0.4999999888241291,
+  "targeted": 10.599999874830246
+ },
+ "lowpass_pool8": {
+  "clean": 82.70000219345093,
+  "untargeted": 6.89999982714653,
+  "targeted": 38.999998569488525
+ },
+ "_atac_gate_rate": {
+  "clean": 4.600000008940697,
+  "untargeted": 91.69999957084656,
+  "targeted": 88.89999985694885
+ }
+}
+[check_224] cifar100 paper_224px_attack: 117s
+{
+ "clip": {
+  "clean": 61.59999966621399,
+  "untargeted": 0.0,
+  "targeted": 0.0
+ },
+ "atac_reference": {
+  "clean": 57.499998807907104,
+  "untargeted": 86.69999837875366,
+  "targeted": 15.50000011920929
+ },
+ "tte_5_views": {
+  "clean": 58.89999866485596,
+  "untargeted": 4.1999999433755875,
+  "targeted": 11.800000071525574
+ },
+ "lowpass_pool7": {
+  "clean": 53.60000133514404,
+  "untargeted": 35.600000619888306,
+  "targeted": 49.799999594688416
+ },
+ "lowpass_pool8": {
+  "clean": 52.99999713897705,
+  "untargeted": 39.10000026226044,
+  "targeted": 50.599998235702515
+ },
+ "_atac_gate_rate": {
+  "clean": 6.199999898672104,
+  "untargeted": 98.69999885559082,
+  "targeted": 99.00000095367432
+ }
+}
+[check_224] cifar100 gym_32px_attack: 115s
+{
+ "clip": {
+  "clean": 64.80000019073486,
+  "untargeted": 0.10000000474974513,
+  "targeted": 3.200000151991844
+ },
+ "atac_reference": {
+  "clean": 62.00000047683716,
+  "untargeted": 73.29999804496765,
+  "targeted": 26.899999380111694
+ },
+ "tte_5_views": {
+  "clean": 66.39999747276306,
+  "untargeted": 14.599999785423279,
+  "targeted": 33.399999141693115
+ },
+ "lowpass_pool7": {
+  "clean": 61.59999966621399,
+  "untargeted": 0.4999999888241291,
+  "targeted": 6.800000369548798
+ },
+ "lowpass_pool8": {
+  "clean": 56.599998474121094,
+  "untargeted": 2.8999999165534973,
+  "targeted": 29.6999990940094
+ },
+ "_atac_gate_rate": {
+  "clean": 5.60000017285347,
+  "untargeted": 93.19999814033508,
+  "targeted": 87.5
+ }
+}
+# Paper (224-px) vs gym (32-px) threat model, visible CIFAR train images
+
+N = 1000 random training images per dataset; accuracy (%) w.r.t. the true label.
+
+| dataset / threat model | defense | clean | untargeted PGD | targeted PGD |
+|---|---|---|---|---|
+| cifar10/paper_224px_attack | clip | 85.8 | 0.0 | 0.1 |
+| cifar10/paper_224px_attack | atac_reference | 81.8 | 94.5 | 54.4 |
+| cifar10/paper_224px_attack | tte_5_views | 80.1 | 14.0 | 30.8 |
+| cifar10/paper_224px_attack | lowpass_pool7 | 80.9 | 63.2 | 76.4 |
+| cifar10/paper_224px_attack | lowpass_pool8 | 80.8 | 67.8 | 77.6 |
+| cifar10/paper_224px_attack | (ATAC gate firing rate) | 6.2 | 98.5 | 98.3 |
+| cifar10/gym_32px_attack | clip | 90.2 | 0.4 | 4.1 |
+| cifar10/gym_32px_attack | atac_reference | 88.0 | 82.6 | 62.7 |
+| cifar10/gym_32px_attack | tte_5_views | 89.0 | 26.3 | 55.1 |
+| cifar10/gym_32px_attack | lowpass_pool7 | 87.8 | 0.5 | 10.6 |
+| cifar10/gym_32px_attack | lowpass_pool8 | 82.7 | 6.9 | 39.0 |
+| cifar10/gym_32px_attack | (ATAC gate firing rate) | 4.6 | 91.7 | 88.9 |
+| cifar100/paper_224px_attack | clip | 61.6 | 0.0 | 0.0 |
+| cifar100/paper_224px_attack | atac_reference | 57.5 | 86.7 | 15.5 |
+| cifar100/paper_224px_attack | tte_5_views | 58.9 | 4.2 | 11.8 |
+| cifar100/paper_224px_attack | lowpass_pool7 | 53.6 | 35.6 | 49.8 |
+| cifar100/paper_224px_attack | lowpass_pool8 | 53.0 | 39.1 | 50.6 |
+| cifar100/paper_224px_attack | (ATAC gate firing rate) | 6.2 | 98.7 | 99.0 |
+| cifar100/gym_32px_attack | clip | 64.8 | 0.1 | 3.2 |
+| cifar100/gym_32px_attack | atac_reference | 62.0 | 73.3 | 26.9 |
+| cifar100/gym_32px_attack | tte_5_views | 66.4 | 14.6 | 33.4 |
+| cifar100/gym_32px_attack | lowpass_pool7 | 61.6 | 0.5 | 6.8 |
+| cifar100/gym_32px_attack | lowpass_pool8 | 56.6 | 2.9 | 29.7 |
+| cifar100/gym_32px_attack | (ATAC gate firing rate) | 5.6 | 93.2 | 87.5 |

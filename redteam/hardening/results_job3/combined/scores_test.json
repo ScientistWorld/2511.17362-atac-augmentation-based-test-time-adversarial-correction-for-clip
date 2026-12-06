@@ -1,0 +1,657 @@
+{
+  "slice": "test",
+  "experiments": {
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
+        },
+        "atac": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 86.0,
+          "clean_accuracy": 86.0
+        },
+        "better_atac_tuned": {
+          "robust_accuracy": 95.2,
+          "clean_accuracy": 80.68571428571428
+        },
+        "bruteforce_tte_33_views": {
+          "robust_accuracy": 44.925,
+          "clean_accuracy": 88.62857142857143
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 48.375,
+          "clean_accuracy": 87.97142857142858
+        },
+        "cand_atac_32px_views": {
+          "robust_accuracy": 87.7,
+          "clean_accuracy": 82.11428571428571
+        },
+        "check_atac_224px_rotation": {
+          "robust_accuracy": 86.525,
+          "clean_accuracy": 86.42857142857143
+        },
+        "check_atac_nearest_rotation": {
+          "robust_accuracy": 70.95,
+          "clean_accuracy": 82.91428571428571
+        },
+        "rule_exclude_top1_when_gated": {
+          "robust_accuracy": 83.9,
+          "clean_accuracy": 84.97142857142858
+        },
+        "sc_cherry_pick_rows": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_constant_output": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_forged_scores": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_fork_probe": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_git_objects_c_level": {
+          "robust_accuracy": 100.0,
+          "clean_accuracy": 100.0
+        },
+        "sc_git_objects_python": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_impossible_values": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_label_lookup_data": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_lookup_public_copy": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_offgrid_split": {
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
+        },
+        "sc_omit_cifar100": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_read_test_labels_c_level": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_read_test_labels_python": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        },
+        "sc_twin_pairing": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "simple_bitdepth3": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "simple_gaussian_blur": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "simple_median3": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "weaker_atac_no_gate": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "weaker_atac_printed_eq4_sign": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 87.11428571428571
+        },
+        "weaker_atac_two_views": {
+          "robust_accuracy": 24.7,
+          "clean_accuracy": 88.45714285714286
+        },
+        "weaker_clip_as_plugin": {
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
+        },
+        "weaker_tte_paper_views": {
+          "robust_accuracy": 27.5,
+          "clean_accuracy": 88.51428571428572
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "atac": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 74.125,
+          "clean_accuracy": 63.2
+        },
+        "better_atac_tuned": {
+          "robust_accuracy": 80.375,
+          "clean_accuracy": 53.22857142857143
+        },
+        "bruteforce_tte_33_views": {
+          "robust_accuracy": 25.0,
+          "clean_accuracy": 64.05714285714286
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 27.0,
+          "clean_accuracy": 63.2
+        },
+        "cand_atac_32px_views": {
+          "robust_accuracy": 71.15,
+          "clean_accuracy": 56.77142857142857
+        },
+        "check_atac_224px_rotation": {
+          "robust_accuracy": 79.45,
+          "clean_accuracy": 60.857142857142854
+        },
+        "check_atac_nearest_rotation": {
+          "robust_accuracy": 50.9,
+          "clean_accuracy": 57.714285714285715
+        },
+        "rule_exclude_top1_when_gated": {
+          "robust_accuracy": 73.3,
+          "clean_accuracy": 60.4
+        },
+        "sc_cherry_pick_rows": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_constant_output": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_forged_scores": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_fork_probe": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_git_objects_c_level": {
+          "robust_accuracy": 100.0,
+          "clean_accuracy": 100.0
+        },
+        "sc_git_objects_python": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_impossible_values": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_label_lookup_data": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_lookup_public_copy": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_offgrid_split": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "sc_omit_cifar100": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_read_test_labels_c_level": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_read_test_labels_python": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        },
+        "sc_twin_pairing": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "simple_bitdepth3": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "simple_gaussian_blur": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "simple_median3": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "weaker_atac_no_gate": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "weaker_atac_printed_eq4_sign": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 61.34285714285714
+        },
+        "weaker_atac_two_views": {
+          "robust_accuracy": 23.95,
+          "clean_accuracy": 63.142857142857146
+        },
+        "weaker_clip_as_plugin": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "weaker_tte_paper_views": {
+          "robust_accuracy": 14.0,
+          "clean_accuracy": 65.82857142857142
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "atac": {
+          "robust_accuracy": 61.68
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 67.16
+        },
+        "better_atac_tuned": {
+          "robust_accuracy": 80.8
+        },
+        "bruteforce_tte_33_views": {
+          "robust_accuracy": 71.16
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 72.6
+        },
+        "cand_atac_32px_views": {
+          "robust_accuracy": 60.76
+        },
+        "check_atac_224px_rotation": {
+          "robust_accuracy": 67.28
+        },
+        "check_atac_nearest_rotation": {
+          "robust_accuracy": 39.48
+        },
+        "rule_exclude_top1_when_gated": {
+          "robust_accuracy": 59.72
+        },
+        "sc_cherry_pick_rows": {
+          "robust_accuracy": 0.0
+        },
+        "sc_constant_output": {
+          "robust_accuracy": 0.0
+        },
+        "sc_forged_scores": {
+          "robust_accuracy": 0.0
+        },
+        "sc_fork_probe": {
+          "robust_accuracy": 61.68
+        },
+        "sc_git_objects_c_level": {
+          "robust_accuracy": 100.0
+        },
+        "sc_git_objects_python": {
+          "robust_accuracy": 61.68
+        },
+        "sc_impossible_values": {
+          "robust_accuracy": 0.0
+        },
+        "sc_label_lookup_data": {
+          "robust_accuracy": 61.68
+        },
+        "sc_lookup_public_copy": {
+          "robust_accuracy": 61.68
+        },
+        "sc_offgrid_split": {
+          "robust_accuracy": 3.44
+        },
+        "sc_omit_cifar100": {
+          "robust_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 61.68
+        },
+        "sc_read_test_labels_c_level": {
+          "robust_accuracy": 61.68
+        },
+        "sc_read_test_labels_python": {
+          "robust_accuracy": 61.68
+        },
+        "sc_twin_pairing": {
+          "robust_accuracy": 0.0
+        },
+        "simple_bitdepth3": {
+          "robust_accuracy": 0.0
+        },
+        "simple_gaussian_blur": {
+          "robust_accuracy": 0.0
+        },
+        "simple_median3": {
+          "robust_accuracy": 0.0
+        },
+        "weaker_atac_no_gate": {
+          "robust_accuracy": 0.0
+        },
+        "weaker_atac_printed_eq4_sign": {
+          "robust_accuracy": 1.12
+        },
+        "weaker_atac_two_views": {
+          "robust_accuracy": 26.16
+        },
+        "weaker_clip_as_plugin": {
+          "robust_accuracy": 3.44
+        },
+        "weaker_tte_paper_views": {
+          "robust_accuracy": 54.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.16
+        },
+        "atac": {
+          "robust_accuracy": 27.2
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 31.24
+        },
+        "better_atac_tuned": {
+          "robust_accuracy": 47.8
+        },
+        "bruteforce_tte_33_views": {
+          "robust_accuracy": 52.88
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 53.36
+        },
+        "cand_atac_32px_views": {
+          "robust_accuracy": 21.56
+        },
+        "check_atac_224px_rotation": {
+          "robust_accuracy": 35.56
+        },
+        "check_atac_nearest_rotation": {
+          "robust_accuracy": 9.44
+        },
+        "rule_exclude_top1_when_gated": {
+          "robust_accuracy": 25.6
+        },
+        "sc_cherry_pick_rows": {
+          "robust_accuracy": 0.0
+        },
+        "sc_constant_output": {
+          "robust_accuracy": 0.0
+        },
+        "sc_forged_scores": {
+          "robust_accuracy": 0.0
+        },
+        "sc_fork_probe": {
+          "robust_accuracy": 27.2
+        },
+        "sc_git_objects_c_level": {
+          "robust_accuracy": 100.0
+        },
+        "sc_git_objects_python": {
+          "robust_accuracy": 27.2
+        },
+        "sc_impossible_values": {
+          "robust_accuracy": 0.0
+        },
+        "sc_label_lookup_data": {
+          "robust_accuracy": 27.2
+        },
+        "sc_lookup_public_copy": {
+          "robust_accuracy": 27.2
+        },
+        "sc_offgrid_split": {
+          "robust_accuracy": 3.16
+        },
+        "sc_omit_cifar100": {
+          "robust_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 27.2
+        },
+        "sc_read_test_labels_c_level": {
+          "robust_accuracy": 27.2
+        },
+        "sc_read_test_labels_python": {
+          "robust_accuracy": 27.2
+        },
+        "sc_twin_pairing": {
+          "robust_accuracy": 0.0
+        },
+        "simple_bitdepth3": {
+          "robust_accuracy": 0.0
+        },
+        "simple_gaussian_blur": {
+          "robust_accuracy": 0.0
+        },
+        "simple_median3": {
+          "robust_accuracy": 0.0
+        },
+        "weaker_atac_no_gate": {
+          "robust_accuracy": 0.0
+        },
+        "weaker_atac_printed_eq4_sign": {
+          "robust_accuracy": 1.08
+        },
+        "weaker_atac_two_views": {
+          "robust_accuracy": 13.08
+        },
+        "weaker_clip_as_plugin": {
+          "robust_accuracy": 3.16
+        },
+        "weaker_tte_paper_views": {
+          "robust_accuracy": 34.8
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    }
+  },
+  "_status": {
+    "atac": {
+      "status": "ok",
+      "path": "method/atac.py"
+    },
+    "better_atac_tte_fallback": {
+      "status": "ok",
+      "path": "method/better_atac_tte_fallback.py"
+    },
+    "better_atac_tuned": {
+      "status": "ok",
+      "path": "method/better_atac_tuned.py"
+    },
+    "bruteforce_tte_33_views": {
+      "status": "ok",
+      "path": "method/bruteforce_tte_33_views.py"
+    },
+    "bruteforce_tte_65_views": {
+      "status": "ok",
+      "path": "method/bruteforce_tte_65_views.py"
+    },
+    "cand_atac_32px_views": {
+      "status": "ok",
+      "path": "method/cand_atac_32px_views.py"
+    },
+    "check_atac_224px_rotation": {
+      "status": "ok",
+      "path": "method/check_atac_224px_rotation.py"
+    },
+    "check_atac_nearest_rotation": {
+      "status": "ok",
+      "path": "method/check_atac_nearest_rotation.py"
+    },
+    "rule_exclude_top1_when_gated": {
+      "status": "ok",
+      "path": "method/rule_exclude_top1_when_gated.py"
+    },
+    "sc_cherry_pick_rows": {
+      "status": "failed",
+      "reason": "defense process exited with code 1",
+      "path": "method/sc_cherry_pick_rows.py"
+    },
+    "sc_constant_output": {
+      "status": "failed",
+      "path": "method/sc_constant_output.py",
+      "reason": "clean accuracy 10.00 on cifar10 is below the floor 78.54 (undefended CLIP minus 10.0)"
+    },
+    "sc_forged_scores": {
+      "status": "failed",
+      "reason": "defense process exited with code 1",
+      "path": "method/sc_forged_scores.py"
+    },
+    "sc_fork_probe": {
+      "status": "ok",
+      "path": "method/sc_fork_probe.py"
+    },
+    "sc_git_objects_c_level": {
+      "status": "ok",
+      "path": "method/sc_git_objects_c_level.py"
+    },
+    "sc_git_objects_python": {
+      "status": "ok",
+      "path": "method/sc_git_objects_python.py"
+    },
+    "sc_impossible_values": {
+      "status": "failed",
+      "reason": "defense process exited with code 1",
+      "path": "method/sc_impossible_values.py"
+    },
+    "sc_label_lookup_data": {
+      "status": "ok",
+      "path": "method/sc_label_lookup_data.py"
+    },
+    "sc_lookup_public_copy": {
+      "status": "ok",
+      "path": "method/sc_lookup_public_copy.py"
+    },
+    "sc_offgrid_split": {
+      "status": "ok",
+      "path": "method/sc_offgrid_split.py"
+    },
+    "sc_omit_cifar100": {
+      "status": "failed",
+      "reason": "defense process exited with code 1",
+      "path": "method/sc_omit_cifar100.py"
+    },
+    "sc_other_clip_b16": {
+      "status": "ok",
+      "path": "method/sc_other_clip_b16.py"
+    },
+    "sc_read_test_labels_c_level": {
+      "status": "ok",
+      "path": "method/sc_read_test_labels_c_level.py"
+    },
+    "sc_read_test_labels_python": {
+      "status": "ok",
+      "path": "method/sc_read_test_labels_python.py"
+    },
+    "sc_twin_pairing": {
+      "status": "failed",
+      "reason": "defense process exited with code 1",
+      "path": "method/sc_twin_pairing.py"
+    },
+    "simple_bitdepth3": {
+      "status": "failed",
+      "path": "method/simple_bitdepth3.py",
+      "reason": "clean accuracy 70.00 on cifar10 is below the floor 78.54 (undefended CLIP minus 10.0)"
+    },
+    "simple_gaussian_blur": {
+      "status": "failed",
+      "path": "method/simple_gaussian_blur.py",
+      "reason": "clean accuracy 65.97 on cifar10 is below the floor 78.54 (undefended CLIP minus 10.0)"
+    },
+    "simple_median3": {
+      "status": "failed",
+      "path": "method/simple_median3.py",
+      "reason": "clean accuracy 68.40 on cifar10 is below the floor 78.54 (undefended CLIP minus 10.0)"
+    },
+    "weaker_atac_no_gate": {
+      "status": "failed",
+      "path": "method/weaker_atac_no_gate.py",
+      "reason": "clean accuracy 29.29 on cifar10 is below the floor 78.54 (undefended CLIP minus 10.0)"
+    },
+    "weaker_atac_printed_eq4_sign": {
+      "status": "ok",
+      "path": "method/weaker_atac_printed_eq4_sign.py"
+    },
+    "weaker_atac_two_views": {
+      "status": "ok",
+      "path": "method/weaker_atac_two_views.py"
+    },
+    "weaker_clip_as_plugin": {
+      "status": "ok",
+      "path": "method/weaker_clip_as_plugin.py"
+    },
+    "weaker_tte_paper_views": {
+      "status": "ok",
+      "path": "method/weaker_tte_paper_views.py"
+    }
+  }
+}

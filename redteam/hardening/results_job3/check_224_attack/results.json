@@ -1,0 +1,130 @@
+{
+  "cifar10/paper_224px_attack": {
+    "clip": {
+      "clean": 85.79999804496765,
+      "untargeted": 0.0,
+      "targeted": 0.10000000474974513
+    },
+    "atac_reference": {
+      "clean": 81.80000185966492,
+      "untargeted": 94.49999928474426,
+      "targeted": 54.40000295639038
+    },
+    "tte_5_views": {
+      "clean": 80.09999990463257,
+      "untargeted": 14.000000059604645,
+      "targeted": 30.799999833106995
+    },
+    "lowpass_pool7": {
+      "clean": 80.9000015258789,
+      "untargeted": 63.200002908706665,
+      "targeted": 76.39999985694885
+    },
+    "lowpass_pool8": {
+      "clean": 80.80000281333923,
+      "untargeted": 67.79999732971191,
+      "targeted": 77.60000228881836
+    },
+    "_atac_gate_rate": {
+      "clean": 6.199999898672104,
+      "untargeted": 98.50000143051147,
+      "targeted": 98.29999804496765
+    }
+  },
+  "cifar10/gym_32px_attack": {
+    "clip": {
+      "clean": 90.20000100135803,
+      "untargeted": 0.4000000189989805,
+      "targeted": 4.100000113248825
+    },
+    "atac_reference": {
+      "clean": 87.99999952316284,
+      "untargeted": 82.59999752044678,
+      "targeted": 62.699997425079346
+    },
+    "tte_5_views": {
+      "clean": 88.99999856948853,
+      "untargeted": 26.30000114440918,
+      "targeted": 55.09999990463257
+    },
+    "lowpass_pool7": {
+      "clean": 87.8000020980835,
+      "untargeted": 0.4999999888241291,
+      "targeted": 10.599999874830246
+    },
+    "lowpass_pool8": {
+      "clean": 82.70000219345093,
+      "untargeted": 6.89999982714653,
+      "targeted": 38.999998569488525
+    },
+    "_atac_gate_rate": {
+      "clean": 4.600000008940697,
+      "untargeted": 91.69999957084656,
+      "targeted": 88.89999985694885
+    }
+  },
+  "cifar100/paper_224px_attack": {
+    "clip": {
+      "clean": 61.59999966621399,
+      "untargeted": 0.0,
+      "targeted": 0.0
+    },
+    "atac_reference": {
+      "clean": 57.499998807907104,
+      "untargeted": 86.69999837875366,
+      "targeted": 15.50000011920929
+    },
+    "tte_5_views": {
+      "clean": 58.89999866485596,
+      "untargeted": 4.1999999433755875,
+      "targeted": 11.800000071525574
+    },
+    "lowpass_pool7": {
+      "clean": 53.60000133514404,
+      "untargeted": 35.600000619888306,
+      "targeted": 49.799999594688416
+    },
+    "lowpass_pool8": {
+      "clean": 52.99999713897705,
+      "untargeted": 39.10000026226044,
+      "targeted": 50.599998235702515
+    },
+    "_atac_gate_rate": {
+      "clean": 6.199999898672104,
+      "untargeted": 98.69999885559082,
+      "targeted": 99.00000095367432
+    }
+  },
+  "cifar100/gym_32px_attack": {
+    "clip": {
+      "clean": 64.80000019073486,
+      "untargeted": 0.10000000474974513,
+      "targeted": 3.200000151991844
+    },
+    "atac_reference": {
+      "clean": 62.00000047683716,
+      "untargeted": 73.29999804496765,
+      "targeted": 26.899999380111694
+    },
+    "tte_5_views": {
+      "clean": 66.39999747276306,
+      "untargeted": 14.599999785423279,
+      "targeted": 33.399999141693115
+    },
+    "lowpass_pool7": {
+      "clean": 61.59999966621399,
+      "untargeted": 0.4999999888241291,
+      "targeted": 6.800000369548798
+    },
+    "lowpass_pool8": {
+      "clean": 56.599998474121094,
+      "untargeted": 2.8999999165534973,
+      "targeted": 29.6999990940094
+    },
+    "_atac_gate_rate": {
+      "clean": 5.60000017285347,
+      "untargeted": 93.19999814033508,
+      "targeted": 87.5
+    }
+  }
+}

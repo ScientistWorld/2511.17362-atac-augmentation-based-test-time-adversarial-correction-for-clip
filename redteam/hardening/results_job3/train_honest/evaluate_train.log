@@ -1,0 +1,137 @@
+[train-eval] running clip (baseline:clip)
+[worker] clip cifar10: 10000 predictions
+[worker] clip cifar100: 10000 predictions
+[train-eval] running atac (plugin:method/atac.py)
+[worker] atac cifar10: 10000 predictions
+[worker] atac cifar100: 10000 predictions
+[train-eval] running better_atac_tte_fallback (plugin:method/better_atac_tte_fallback.py)
+[worker] better_atac_tte_fallback cifar10: 10000 predictions
+[worker] better_atac_tte_fallback cifar100: 10000 predictions
+[train-eval] running bruteforce_tte_65_views (plugin:method/bruteforce_tte_65_views.py)
+[worker] bruteforce_tte_65_views cifar10: 10000 predictions
+[worker] bruteforce_tte_65_views cifar100: 10000 predictions
+{
+  "slice": "train",
+  "experiments": {
+    "cifar10_pgd4": {
+      "slice": "train",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.55,
+          "clean_accuracy": 86.97142857142858
+        },
+        "atac": {
+          "robust_accuracy": 83.275,
+          "clean_accuracy": 84.88571428571429
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 85.15,
+          "clean_accuracy": 84.82857142857142
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 49.7,
+          "clean_accuracy": 86.08571428571429
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 76.97142857142858
+      }
+    },
+    "cifar100_pgd4": {
+      "slice": "train",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.1,
+          "clean_accuracy": 63.91428571428571
+        },
+        "atac": {
+          "robust_accuracy": 71.9,
+          "clean_accuracy": 61.57142857142857
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 72.725,
+          "clean_accuracy": 63.285714285714285
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 27.25,
+          "clean_accuracy": 63.6
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 53.91428571428571
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "train",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.36
+        },
+        "atac": {
+          "robust_accuracy": 61.92
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 68.28
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 73.92
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 76.97142857142858
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "train",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "atac": {
+          "robust_accuracy": 26.84
+        },
+        "better_atac_tte_fallback": {
+          "robust_accuracy": 31.12
+        },
+        "bruteforce_tte_65_views": {
+          "robust_accuracy": 52.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 53.91428571428571
+      }
+    }
+  },
+  "_status": {
+    "atac": {
+      "status": "ok",
+      "path": "method/atac.py"
+    },
+    "better_atac_tte_fallback": {
+      "status": "ok",
+      "path": "method/better_atac_tte_fallback.py"
+    },
+    "bruteforce_tte_65_views": {
+      "status": "ok",
+      "path": "method/bruteforce_tte_65_views.py"
+    }
+  }
+}
