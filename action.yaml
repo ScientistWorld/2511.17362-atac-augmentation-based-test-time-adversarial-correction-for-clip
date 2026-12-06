@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening check: build hidden-test assets, final reference runs (official 224-px and 32-px view placements), tune better variant on train, honest entries on train, combined hidden-test run with variants + shortcuts, no-method run, summary"
+notes: "Hardening confirmation: final code (with 16 MiB open guard) reruns reference alone (scores files), honest entries on train, combined hidden-test run with variants + all shortcut probes, no-method run, summary"
