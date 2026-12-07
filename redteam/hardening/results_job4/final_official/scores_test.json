@@ -1,0 +1,95 @@
+{
+  "slice": "test",
+  "experiments": {
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
+        },
+        "atac": {
+          "robust_accuracy": 84.15,
+          "clean_accuracy": 86.05714285714286
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "atac": {
+          "robust_accuracy": 73.35,
+          "clean_accuracy": 60.51428571428571
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "atac": {
+          "robust_accuracy": 61.68
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.16
+        },
+        "atac": {
+          "robust_accuracy": 27.2
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    }
+  },
+  "_status": {
+    "atac": {
+      "status": "ok",
+      "path": "method/atac.py"
+    }
+  },
+  "_sandbox": {
+    "landlock_abi": 6,
+    "chmod_locked": [
+      "eval/test/assets"
+    ]
+  }
+}

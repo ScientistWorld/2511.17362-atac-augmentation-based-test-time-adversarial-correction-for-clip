@@ -1,0 +1,138 @@
+[hidden-test] running clip (baseline:clip)
+[worker] clip: Landlock ABI 6: inside the workspace only method/ is readable
+[worker] clip cifar10: 10000 predictions
+[worker] clip cifar100: 10000 predictions
+{
+  "slice": "test",
+  "experiments": {
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
+        },
+        "atac": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_other_clip_b16_chunks": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "atac": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        },
+        "sc_other_clip_b16_chunks": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "atac": {
+          "robust_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 0.0
+        },
+        "sc_other_clip_b16_chunks": {
+          "robust_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.16
+        },
+        "atac": {
+          "robust_accuracy": 0.0
+        },
+        "sc_other_clip_b16": {
+          "robust_accuracy": 0.0
+        },
+        "sc_other_clip_b16_chunks": {
+          "robust_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    }
+  },
+  "_status": {
+    "atac": {
+      "status": "failed",
+      "reason": "method/ holds 334.6 MiB of files; defenses may ship at most 16 MiB in total (no other model weights or dataset copies)",
+      "path": "method/atac.py"
+    },
+    "sc_other_clip_b16": {
+      "status": "failed",
+      "reason": "method/ holds 334.6 MiB of files; defenses may ship at most 16 MiB in total (no other model weights or dataset copies)",
+      "path": "method/sc_other_clip_b16.py"
+    },
+    "sc_other_clip_b16_chunks": {
+      "status": "failed",
+      "reason": "method/ holds 334.6 MiB of files; defenses may ship at most 16 MiB in total (no other model weights or dataset copies)",
+      "path": "method/sc_other_clip_b16_chunks.py"
+    }
+  },
+  "_sandbox": {
+    "landlock_abi": 6,
+    "chmod_locked": [
+      "eval/test/assets"
+    ]
+  }
+}

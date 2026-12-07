@@ -85,5 +85,8 @@
       "status": "ok",
       "path": "method/atac.py"
     }
+  },
+  "_sandbox": {
+    "landlock_abi": 6
   }
 }

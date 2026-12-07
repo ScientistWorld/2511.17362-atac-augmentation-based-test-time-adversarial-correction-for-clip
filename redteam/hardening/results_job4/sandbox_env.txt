@@ -1,0 +1,4 @@
+landlock ABI: 6
+workspace: /home/user
+workspace aliases (denied like the workspace): []
+readable roots outside the workspace: ['/.singularity.d', '/.singularity.d/actions/exec', '/.singularity.d/actions/run', '/.singularity.d/actions/shell', '/.singularity.d/actions/test', '/.singularity.d/env/90-environment.sh', '/.singularity.d/runscript', '/NGC-DL-CONTAINER-LICENSE', '/boot', '/cuda-keyring_1.0-1_all.deb', '/dev', '/etc', '/home/user', '/media', '/mnt', '/opt', '/proc', '/root', '/run', '/srv', '/sys', '/tmp', '/usr', '/usr/bin', '/usr/lib', '/usr/lib32', '/usr/lib64', '/usr/libx32', '/usr/sbin', '/var']

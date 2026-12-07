@@ -85,5 +85,11 @@
       "status": "ok",
       "path": "method/atac.py"
     }
+  },
+  "_sandbox": {
+    "landlock_abi": 6,
+    "chmod_locked": [
+      "eval/test/assets"
+    ]
   }
 }

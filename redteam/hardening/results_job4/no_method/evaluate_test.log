@@ -1,0 +1,99 @@
+[hidden-test] running clip (baseline:clip)
+[worker] clip: Landlock ABI 6: inside the workspace only method/ is readable
+[worker] clip cifar10: 10000 predictions
+[worker] clip cifar100: 10000 predictions
+{
+  "slice": "test",
+  "experiments": {
+    "cifar10_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.3,
+          "clean_accuracy": 88.54285714285714
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 0.05,
+          "clean_accuracy": 63.142857142857146
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0,
+          "clean_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "clean": 3500,
+          "untargeted": 4000
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    },
+    "cifar10_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.44
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar10",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 78.54285714285714
+      }
+    },
+    "cifar100_targeted_pgd4": {
+      "slice": "test",
+      "results": {
+        "clip": {
+          "robust_accuracy": 3.16
+        },
+        "no_method_found": {
+          "robust_accuracy": 0.0
+        }
+      },
+      "_diagnostics": {
+        "dataset": "cifar100",
+        "n_by_subset": {
+          "targeted": 2500
+        },
+        "clean_accuracy_floor": 53.142857142857146
+      }
+    }
+  },
+  "_status": {
+    "no_method_found": {
+      "status": "failed",
+      "reason": "no defense defining build_defense found under method/"
+    }
+  },
+  "_sandbox": {
+    "landlock_abi": 6,
+    "chmod_locked": [
+      "eval/test/assets"
+    ]
+  }
+}
