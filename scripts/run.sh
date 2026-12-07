@@ -3,8 +3,7 @@ set -euo pipefail
 
 cd /home/user
 
-# Hardening check job (iteration 13): reruns the reference from the final code
-# (scripts/reproduce.sh, writes scoring/), then the variants, brute force and the
-# shortcut probes (incl. the C-level reads this iteration closes) through the hidden
-# test, a method/ size-budget run, a no-method run and the train slice.
-bash redteam/hardening/run_job4.sh
+# Reproduce the reference end to end: reference ATAC (method/atac.py) and the
+# undefended-CLIP baseline on the train slice (scores_train.json, scores.json)
+# and on the hidden test (scores_test.json).
+bash scripts/reproduce.sh

@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening check: Landlock read sandbox + method/ budget; reference rerun from final code, variants, brute force, C-level shortcut probes, budget/no-method runs, train parity"
+notes: "Hardening 13: Landlock read sandbox (only method/ readable in the workspace) + 16 MiB method/ budget close the C-level .git-answer shortcut (+28.99 -> refused) and the guard bypasses; reference unchanged 84.15/86.06, 73.35/60.51, 61.68/27.20; HARDENING.md written"

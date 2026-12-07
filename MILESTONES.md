@@ -46,3 +46,6 @@
 ### [2026-12-06] - core_claim_plus (hardening)
 - Hidden test rebuilt around evaluator-owned PGD inputs (untargeted + targeted, all 10,000 CIFAR test images per dataset) and a sandboxed image-to-label plugin interface; the targeted-PGD setting of paper Table 3 added as two scored experiments.
 - Reference ATAC now applies its views at CLIP's 224-px input with nearest-neighbour rotation, as in the authors' code. Hidden test: CIFAR-10 84.15 robust / 86.06 clean, CIFAR-100 73.35 / 60.51, targeted 61.68 / 27.20 (undefended CLIP: 0.30 / 88.54, 0.05 / 63.14, 3.44 / 3.16).
+
+### [2026-12-07] - core_claim_plus (hardening 13)
+- Landlock read sandbox in both evaluator workers, plus a 16 MiB `method/` budget, closes the C-level read shortcuts (`.git` answers +28.99 → refused; public test copy, other CLIP weights and chunked weights → refused or failed). Reference scores unchanged: 84.15 / 86.06, 73.35 / 60.51, targeted 61.68 / 27.20.

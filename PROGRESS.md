@@ -63,3 +63,8 @@
 ## Hardening iteration (2026-12-06)
 
 See HARDENING.md. The evaluator now owns the attack, inputs, ground truth and baseline, and calls each defense as a sandboxed image-to-label plugin. The red-team shortcuts on the old prediction-file evaluator are closed (scores in HARDENING.md). The paper's targeted-PGD analysis (Table 3) is scored as headroom. The reference's view placement follows the authors' code.
+
+## Hardening iteration 13 (2026-12-07)
+
+- The remaining OS-level read shortcut is closed. Reading the hidden-test answers from `.git` objects with C++ I/O (`torch.from_file`) scored 100% (+28.99). It is now refused. Each defense process restricts itself with Linux Landlock before torch loads, so inside the workspace only `method/` is readable, through any read path. `method/` may hold at most 16 MiB. The evaluator is non-dumpable. Without Landlock, the git store is chmod-locked while defenses run.
+- The reference is unchanged (bit-identical, job `b26f1437-971`): hidden test 84.15 / 86.06, 73.35 / 60.51, targeted 61.68 / 27.20. Variants, brute force and all probes were rerun. Details in HARDENING.md.
